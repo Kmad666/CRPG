@@ -30,6 +30,7 @@ var marker: MeshInstance3D
 var hovered = null
 var pending := {}
 var loading := false
+var cam_locked := false
 var _last_drag := Vector3.INF
 
 
@@ -65,10 +66,23 @@ func _take_screenshots(dir: String) -> void:
 	await _frames(90)
 	_snap(dir + "/1_desert.png")
 	# Close-up of the player ogre, away from Bolg.
-	_place(Vector3(-6, 0, 10), 6.5)
-	player.rotation.y = deg_to_rad(-45)  # side profile to the camera
-	await _frames(30)
-	_snap(dir + "/2_ogre_closeup.png")
+	# Low "model viewer" angles to judge the posture.
+	var p := Vector3(-1, 0, 8)
+	_place(p, 6.5)
+	cam_locked = true
+	player.rotation.y = 0.0
+	camera.size = 4.6
+	camera.global_position = p + Vector3(9, 2.4, 0)
+	camera.look_at(p + Vector3(0, 1.5, 0), Vector3.UP)
+	await _frames(20)
+	_snap(dir + "/2_ogre_profile.png")
+	camera.global_position = p + Vector3(5.5, 2.8, -7)
+	camera.look_at(p + Vector3(0, 1.5, 0), Vector3.UP)
+	await _frames(20)
+	_snap(dir + "/2b_ogre_front.png")
+	cam_locked = false
+	camera.global_position = p + CAM_OFFSET
+	camera.look_at(p, Vector3.UP)
 	# Walk into Bolg's bark range: he starts the conversation.
 	_place(Vector3(0, 0, 5), 12.0)
 	await _frames(240)
@@ -183,7 +197,9 @@ func _process(delta: float) -> void:
 	if area == null:
 		return
 	var goal: Vector3 = player.global_position + CAM_OFFSET
-	if ui.dlg_panel.visible:
+	if cam_locked:
+		goal = camera.global_position
+	elif ui.dlg_panel.visible:
 		# Keep the speakers in view left of the dialogue column.
 		goal += camera.global_transform.basis.x * camera.size * 0.33
 	camera.global_position = camera.global_position.lerp(goal, 1.0 - exp(-CAM_FOLLOW * delta))
