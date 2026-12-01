@@ -70,16 +70,23 @@ func _take_screenshots(dir: String) -> void:
 	var p := Vector3(-1, 0, 8)
 	_place(p, 6.5)
 	cam_locked = true
+	var hidden := []
+	for c in area.get_children():
+		if c is Node3D and not c is Light3D and c.name != "Ground" and c.visible:
+			c.visible = false
+			hidden.append(c)
 	player.rotation.y = 0.0
 	camera.size = 4.6
 	camera.global_position = p + Vector3(9, 2.4, 0)
 	camera.look_at(p + Vector3(0, 1.5, 0), Vector3.UP)
 	await _frames(20)
 	_snap(dir + "/2_ogre_profile.png")
-	camera.global_position = p + Vector3(5.5, 2.8, -7)
+	camera.global_position = p + Vector3(5, 2.6, -7.5)
 	camera.look_at(p + Vector3(0, 1.5, 0), Vector3.UP)
 	await _frames(20)
 	_snap(dir + "/2b_ogre_front.png")
+	for c in hidden:
+		c.visible = true
 	cam_locked = false
 	camera.global_position = p + CAM_OFFSET
 	camera.look_at(p, Vector3.UP)
