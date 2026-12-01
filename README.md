@@ -1,18 +1,63 @@
-# CRPG
+# CRPG: Ogre
 
-A CRPG prototype inspired by classic Fallout, modernized in the direction of Disco Elysium. Built in Godot 4.3 (Compatibility renderer, so it runs in the browser on integrated graphics).
+A CRPG inspired by classic Fallout and modernized like Disco Elysium. Built in Godot 4.3 with the Compatibility renderer, low poly, and tuned for the browser on integrated graphics (Ryzen 5 PRO 8540U / Radeon 740M).
 
-## Current state: Room 01
+**Setting:** the apocalypse is still happening. The air is poison and the land wants you dead. You are an Ogre in a Horde that rules the waste, where might makes right. Psionic Ogres rule over the rest. Every ogre hides head to toe in a hooded robe with a rope belt.
 
-- One cutaway test room (far walls full height, near walls cut low, like the Fallout diorama view)
-- Isometric orthographic camera that follows the player
-- Click (or hold click) to walk, or WASD / arrow keys; scroll to zoom
-- Placeholder props: table, bed, locker, crates, a green-screen terminal, a closed door
+## Controls
+| Input | Action |
+|---|---|
+| Left click | Walk / interact (talk, take, use, open, go through) |
+| Hold left click | Keep walking toward the cursor |
+| Right click | Examine from anywhere (on doors: open/close) |
+| WASD / arrows | Walk |
+| Mouse wheel | Zoom |
+| C / I / J | Character / Inventory / Journal |
+| K / L | Quick save / quick load |
+| 1-9 | Pick a dialogue option |
 
-All art is placeholder boxes built in `scripts/main.gd`.
+## Systems
+- **Interaction:** hover to highlight, then examine, pick up, use, talk or open doors.
+- **Pathfinding:** grid A* that keeps hulking ogres clear of furniture, with smoothed paths.
+- **Areas & doors:** the desert and your hut. The hut has a door that opens and closes, and you walk through it to leave.
+- **Stats:** Peace, Violence and Cunning. Everyone starts at 1.
+- **Progression:** linear and quest-driven. Each quest ends with a violent, peaceful or cunning choice, which gives **+1 to that stat** plus perks from the experience. There's no perk micromanagement.
+- **Checks (Fallout: New Vegas style):** options show their requirement, like `[VIOLENCE 2]`. If you don't meet it, the option stays visible but greyed out, with what you have.
+- **Conflict (Disco Elysium style):** fights play out in dialogue, not a combat system.
+- **Dialogue:** branching trees, with hidden conditions and visible threshold checks.
+- **Quest journal**, **reputation** (Horde, Psion Masters, Strays), **simple list inventory**.
+- **World-state flags:** see the example below.
+- **NPCs:** they wander near home and can start a conversation themselves when you get close.
+- **Save/load:** JSON in `user://`. In the browser it's kept in the browser's storage.
+
+### World-state example: what happens to Bolg
+Bolg demands the Glass Eye you dig out of the sand. How you settle it sets a flag the world remembers:
+
+| Choice | Flag | Stat | What changes |
+|---|---|---|---|
+| Crush his throat | `bolg_dead` | +1 Violence | Bolg is gone and his rope belt lies in the sand to pick up |
+| Leave him breathing | `bolg_spared` | +1 Peace | Bolg stays, and later points you to the Listening Stone |
+| Tell him the glass is cursed | `bolg_tricked` | +1 Cunning | Bolg is buried to the chest in a far dune, waiting for sunset |
+| Make him your informant | `bolg_informant` | +1 Cunning | Bolg "spies" for you |
+
+Later, the Psion Master speaking through the **Listening Stone** in your hut says something different for each flag. That's the next quest, and it gives another stat point.
+
+## Code map
+```
+scripts/
+  world.gd            camera, clicks, interaction, area loading, barks, save/load
+  ui.gd               HUD, dialogue, level-up popup, character/inventory/journal
+  game_state.gd       autoload: stats, perks, items, flags, rep, quests, save/load
+  data/content.gd     stats, factions, items, perks, quests (+ outcomes)
+  data/dialogues.gd   dialogue trees (format documented at the top)
+  ogre_model.gd       the low-poly robed Ogre
+  lowpoly.gd          flat-shaded mesh + material helpers (cached)
+  walker.gd / player.gd / npc.gd
+  nav_grid.gd         AStarGrid2D pathfinding
+  interactable.gd     clickable things
+  areas/              area_base.gd, desert.gd, hut.gd
+```
 
 ## Running
-
-- **Desktop:** open the folder in Godot 4.3+, press F5.
-- **Browser:** every push to `main` builds and publishes to GitHub Pages
-  (Settings → Pages → Source: **GitHub Actions**).
+- **Desktop:** open the folder in Godot 4.3+ and press F5.
+- **Browser:** every push to `main` builds and publishes to GitHub Pages. Turn it on once under Settings → Pages → Source: **GitHub Actions**.
