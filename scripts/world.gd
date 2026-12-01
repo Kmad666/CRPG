@@ -53,6 +53,50 @@ func _ready() -> void:
 	ui.world = self
 	add_child(ui)
 	load_area(GameState.current_area, "start")
+	for a in OS.get_cmdline_user_args():
+		if a.begins_with("--shots="):
+			_take_screenshots(a.substr(8))
+
+
+# --- Screenshot mode (CI only: godot ... -- --shots=DIR) --------------------
+
+func _take_screenshots(dir: String) -> void:
+	DirAccess.make_dir_recursive_absolute(dir)
+	await _frames(90)
+	_snap(dir + "/1_desert.png")
+	# Close-up of the player ogre, away from Bolg.
+	_place(Vector3(-6, 0, 10), 7.0)
+	player.rotation.y = deg_to_rad(40)
+	await _frames(30)
+	_snap(dir + "/2_ogre_closeup.png")
+	# Walk into Bolg's bark range: he starts the conversation.
+	_place(Vector3(0, 0, 5), 12.0)
+	await _frames(60)
+	_snap(dir + "/3_bolg_dialogue.png")
+	ui.dlg_panel.visible = false
+	GameState.in_dialogue = false
+	load_area("hut", "door")
+	await _frames(60)
+	_snap(dir + "/4_hut.png")
+	get_tree().quit()
+
+
+func _place(p: Vector3, zoom: float) -> void:
+	player.global_position = p
+	player.stop()
+	camera.size = zoom
+	camera.global_position = p + CAM_OFFSET
+
+
+func _frames(n: int) -> void:
+	for i in n:
+		await get_tree().process_frame
+
+
+func _snap(path: String) -> void:
+	var img := get_viewport().get_texture().get_image()
+	img.save_png(path)
+	print("Saved screenshot: ", path)
 
 
 func _setup_input() -> void:
