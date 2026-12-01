@@ -35,6 +35,7 @@ var pending := {}
 var loading := false
 var cam_locked := false
 var _last_drag := Vector3.INF
+static var _shots_started := false
 
 
 func _ready() -> void:
@@ -58,7 +59,8 @@ func _ready() -> void:
 	add_child(ui)
 	load_area(GameState.current_area, "start", GameState.player_pos)
 	for a in OS.get_cmdline_user_args():
-		if a.begins_with("--shots="):
+		if a.begins_with("--shots=") and not _shots_started:
+			_shots_started = true
 			_take_screenshots(a.substr(8))
 
 

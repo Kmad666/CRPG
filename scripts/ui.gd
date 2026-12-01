@@ -433,7 +433,10 @@ func _show_node(node_id: String) -> void:
 	for x in n.get("extra", []):
 		if GameState.check(x.get("if", [])):
 			text += "\n\n" + x.text
-	_add_entry("[color=#d9b45a][b]%s[/b][/color] — %s" % [speaker.to_upper(), text], true)
+	if speaker.strip_edges() == "":
+		_add_entry(text, true)
+	else:
+		_add_entry("[color=#d9b45a][b]%s[/b][/color] — %s" % [speaker.to_upper(), text], true)
 
 	dlg_choices = []
 	var lines := []

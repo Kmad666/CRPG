@@ -40,6 +40,13 @@ var test_stats := {"peace": 1, "violence": 1, "cunning": 1}
 var test_flags := ""
 var test_items := ""
 var test_perks := ""
+var test_speaker := "Bolg"
+
+
+## Stands in for the NPC during a test, so lines get a speaker name.
+class TestActor:
+	extends RefCounted
+	var display_name := ""
 
 var ui_root: Control
 var form
@@ -211,7 +218,9 @@ func test(from_node := "") -> void:
 	if from_node != "":
 		d["entry"] = [{"if": [], "node": from_node}]
 	testing = true
-	test_ui.start_dialogue(d, null)
+	var actor := TestActor.new()
+	actor.display_name = test_speaker
+	test_ui.start_dialogue(d, actor)
 	_set_status("Testing… (game state is restored when the conversation ends)")
 
 
@@ -304,6 +313,7 @@ func _build_ui() -> void:
 	tf.line("Flags", test_flags, func(v): test_flags = v)
 	tf.line("Items", test_items, func(v): test_items = v)
 	tf.line("Perks", test_perks, func(v): test_perks = v)
+	tf.line("Speaker", test_speaker, func(v): test_speaker = v)
 
 	# Centre: editor
 	var main := PanelContainer.new()
