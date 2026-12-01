@@ -1,0 +1,17 @@
+Godot Engine v4.3.stable.official.77dcf97d8 - https://godotengine.org
+WARNING: Could not set V-Sync mode, as changing V-Sync mode is not supported by the graphics driver.
+     at: set_use_vsync (platform/linuxbsd/x11/gl_manager_x11.cpp:360)
+OpenGL API 4.5 (Core Profile) Mesa 23.2.1-1ubuntu3.1~22.04.4 - Compatibility - Using Device: Mesa - llvmpipe (LLVM 15.0.7, 256 bits)
+
+Saved screenshot: /__w/CRPG/CRPG/shots/1_desert.png
+Saved screenshot: /__w/CRPG/CRPG/shots/2_ogre_profile.png
+Saved screenshot: /__w/CRPG/CRPG/shots/2b_ogre_front.png
+Saved screenshot: /__w/CRPG/CRPG/shots/3_bolg_dialogue.png
+Saved screenshot: /__w/CRPG/CRPG/shots/4_hut.png
+Saved screenshot: /__w/CRPG/CRPG/shots/4b_world_state.png
+Saved screenshot: /__w/CRPG/CRPG/shots/5_level_editor.png
+Saved screenshot: /__w/CRPG/CRPG/shots/6_model_editor.png
+Saved screenshot: /__w/CRPG/CRPG/shots/9_dialogue_editor.png
+Saved screenshot: /__w/CRPG/CRPG/shots/10_dialogue_test.png
+Saved screenshot: /__w/CRPG/CRPG/shots/7_custom_level.png
+Saved screenshot: /__w/CRPG/CRPG/shots/8_menu.png
