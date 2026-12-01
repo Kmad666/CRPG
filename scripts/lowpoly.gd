@@ -122,6 +122,22 @@ static func part(parent: Node3D, mesh: Mesh, material: Material, pos: Vector3,
 	return mi
 
 
+## Combined bounds of every mesh under `node`, in `node`'s local space.
+static func bounds(node: Node3D) -> AABB:
+	var out := AABB()
+	var first := true
+	for mi in node.find_children("*", "MeshInstance3D", true, false):
+		var rel: Transform3D = mi.transform
+		var p = mi.get_parent()
+		while p != null and p != node:
+			rel = p.transform * rel
+			p = p.get_parent()
+		var box: AABB = rel * mi.get_aabb()
+		out = box if first else out.merge(box)
+		first = false
+	return out
+
+
 ## Hover glow: an additive overlay on every mesh under `node`.
 static func highlight(node: Node, on: bool) -> void:
 	if _highlight == null:

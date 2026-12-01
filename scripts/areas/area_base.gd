@@ -133,9 +133,11 @@ func add_interactable(id: String, display_name: String, kind: String, pos: Vecto
 
 
 func add_npc(id: String, display_name: String, pos: Vector3, robe: Color,
-		data := {}) -> CharacterBody3D:
+		data := {}, eyes := Color(1.0, 0.55, 0.2), visual: Node3D = null) -> CharacterBody3D:
 	var n = NpcScript.new()
 	n.setup(id, display_name, robe, data)
+	n.eyes = eyes
+	n.custom_visual = visual
 	n.name = id
 	n.position = pos
 	n.nav = nav

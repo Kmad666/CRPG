@@ -1,0 +1,371 @@
+{
+	"id": "demo_camp",
+	"name": "Psion Camp (demo)",
+	"width": 28,
+	"depth": 24,
+	"ground": "mud",
+	"env": "waste",
+	"zoom": 16,
+	"next_uid": 23,
+	"objects": [
+		{
+			"uid": 1,
+			"rot": 0,
+			"scale": 1.0,
+			"pos": [
+				0,
+				0,
+				8
+			],
+			"type": "spawn",
+			"spawn_id": "start"
+		},
+		{
+			"uid": 2,
+			"rot": 0,
+			"scale": 1.0,
+			"pos": [
+				-8,
+				0,
+				-6
+			],
+			"type": "prop",
+			"model": "tent",
+			"name": "Vrask's Tent",
+			"action": "examine",
+			"solid": true,
+			"desc": "Hides dyed the colour of a bruise. It hums faintly, like the Listening Stone."
+		},
+		{
+			"uid": 3,
+			"rot": 0,
+			"scale": 1.0,
+			"pos": [
+				0,
+				0,
+				1
+			],
+			"type": "prop",
+			"model": "fire_pit",
+			"name": "Cold-Fire",
+			"action": "examine",
+			"solid": true,
+			"desc": "The flames burn without heat. Psion work."
+		},
+		{
+			"uid": 4,
+			"rot": -20,
+			"scale": 1.0,
+			"pos": [
+				4.5,
+				0,
+				-4
+			],
+			"type": "prop",
+			"model": "custom:bone_totem",
+			"name": "Bone Totem",
+			"action": "examine",
+			"solid": true,
+			"desc": "A warning-post of the Psion Masters. The skulls are small. Too small for ogres."
+		},
+		{
+			"uid": 5,
+			"rot": 200,
+			"scale": 1.0,
+			"pos": [
+				2,
+				0,
+				-2
+			],
+			"type": "npc",
+			"name": "Vrask the Listener",
+			"model": "ogre",
+			"robe": "#3a3046",
+			"eyes": "#c86cff",
+			"say": "\"You walk loud, little ogre. Your thoughts slosh like brine in a skin.\"\n\nThe hood tilts. Behind your eyes, something cold turns a page.",
+			"dialogue": "",
+			"bark": true,
+			"wander": 0.0
+		},
+		{
+			"uid": 6,
+			"rot": 30,
+			"scale": 1.0,
+			"pos": [
+				-4,
+				0,
+				3
+			],
+			"type": "npc",
+			"name": "Grumm",
+			"model": "ogre",
+			"robe": "#6b5a48",
+			"eyes": "#ff8c33",
+			"say": "\"Don't look at the purple one. Looking is how they get in.\"",
+			"dialogue": "",
+			"bark": false,
+			"wander": 2.5
+		},
+		{
+			"uid": 7,
+			"rot": 0,
+			"scale": 1.0,
+			"pos": [
+				7,
+				0,
+				4
+			],
+			"type": "prop",
+			"model": "crate",
+			"name": "Crate",
+			"action": "none",
+			"solid": true,
+			"desc": ""
+		},
+		{
+			"uid": 8,
+			"rot": 20,
+			"scale": 1.0,
+			"pos": [
+				7.9,
+				0,
+				4.7
+			],
+			"type": "prop",
+			"model": "crate",
+			"name": "Crate",
+			"action": "none",
+			"solid": true,
+			"desc": ""
+		},
+		{
+			"uid": 9,
+			"rot": 0,
+			"scale": 1.0,
+			"pos": [
+				8.6,
+				0,
+				3.3
+			],
+			"type": "prop",
+			"model": "barrel",
+			"name": "Barrel",
+			"action": "none",
+			"solid": true,
+			"desc": ""
+		},
+		{
+			"uid": 10,
+			"rot": 40,
+			"scale": 1.0,
+			"pos": [
+				-10,
+				0,
+				-1
+			],
+			"type": "prop",
+			"model": "rock",
+			"name": "Rock",
+			"action": "none",
+			"solid": true,
+			"desc": ""
+		},
+		{
+			"uid": 11,
+			"rot": 0,
+			"scale": 1.0,
+			"pos": [
+				10,
+				0,
+				-8
+			],
+			"type": "prop",
+			"model": "boulder",
+			"name": "Boulder",
+			"action": "none",
+			"solid": true,
+			"desc": ""
+		},
+		{
+			"uid": 12,
+			"rot": 0,
+			"scale": 1.3,
+			"pos": [
+				-2,
+				0,
+				-9
+			],
+			"type": "prop",
+			"model": "rock",
+			"name": "Rock",
+			"action": "none",
+			"solid": true,
+			"desc": ""
+		},
+		{
+			"uid": 13,
+			"rot": 0,
+			"scale": 1.0,
+			"pos": [
+				-10,
+				0,
+				7
+			],
+			"type": "prop",
+			"model": "dead_tree",
+			"name": "Dead Tree",
+			"action": "none",
+			"solid": true,
+			"desc": ""
+		},
+		{
+			"uid": 14,
+			"rot": 120,
+			"scale": 1.0,
+			"pos": [
+				11,
+				0,
+				8
+			],
+			"type": "prop",
+			"model": "dead_tree",
+			"name": "Dead Tree",
+			"action": "none",
+			"solid": true,
+			"desc": ""
+		},
+		{
+			"uid": 15,
+			"rot": 0,
+			"scale": 1.0,
+			"pos": [
+				3,
+				0,
+				6
+			],
+			"type": "prop",
+			"model": "bones",
+			"name": "Bone Pile",
+			"action": "none",
+			"solid": false,
+			"desc": ""
+		},
+		{
+			"uid": 16,
+			"rot": 0,
+			"scale": 1.0,
+			"pos": [
+				-5,
+				0,
+				-2
+			],
+			"type": "prop",
+			"model": "puddle",
+			"name": "Sludge Pool",
+			"action": "none",
+			"solid": false,
+			"desc": ""
+		},
+		{
+			"uid": 17,
+			"rot": 60,
+			"scale": 1.0,
+			"pos": [
+				6,
+				0,
+				0
+			],
+			"type": "prop",
+			"model": "puddle",
+			"name": "Sludge Pool",
+			"action": "none",
+			"solid": false,
+			"desc": ""
+		},
+		{
+			"uid": 18,
+			"rot": 0,
+			"scale": 1.0,
+			"pos": [
+				-4,
+				0,
+				-8.5
+			],
+			"type": "prop",
+			"model": "relic",
+			"name": "Something Glinting",
+			"action": "pickup",
+			"solid": false,
+			"desc": "A little tin shape on a chain: a small soft figure with its arms out. The Masters would want this.",
+			"item_name": "Rusted Tin Charm"
+		},
+		{
+			"uid": 19,
+			"rot": 0,
+			"scale": 1.0,
+			"pos": [
+				-6,
+				0,
+				-10
+			],
+			"type": "prop",
+			"model": "wall_low",
+			"name": "Low Wall",
+			"action": "none",
+			"solid": true,
+			"desc": ""
+		},
+		{
+			"uid": 20,
+			"rot": -8,
+			"scale": 1.0,
+			"pos": [
+				-2,
+				0,
+				-10.5
+			],
+			"type": "prop",
+			"model": "wall_low",
+			"name": "Low Wall",
+			"action": "none",
+			"solid": true,
+			"desc": ""
+		},
+		{
+			"uid": 21,
+			"rot": 0,
+			"scale": 1.0,
+			"pos": [
+				0,
+				0,
+				10.5
+			],
+			"type": "prop",
+			"model": "portal",
+			"name": "Back to the Waste",
+			"action": "door",
+			"solid": false,
+			"desc": "The trail back to the Bleached Waste.",
+			"target": "desert",
+			"target_spawn": "start"
+		},
+		{
+			"uid": 22,
+			"rot": 45,
+			"scale": 1.0,
+			"pos": [
+				-12,
+				0,
+				-9
+			],
+			"type": "prop",
+			"model": "door_frame",
+			"name": "Your Hut (shortcut)",
+			"action": "door",
+			"solid": true,
+			"desc": "A crooked door standing on its own in the mud. Psion tricks.",
+			"target": "hut",
+			"target_spawn": "door"
+		}
+	]
+}

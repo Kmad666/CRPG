@@ -6,6 +6,7 @@ extends Node3D
 const PlayerScript := preload("res://scripts/player.gd")
 const NavGrid := preload("res://scripts/nav_grid.gd")
 const UIScript := preload("res://scripts/ui.gd")
+const CustomArea := preload("res://scripts/areas/custom_area.gd")
 const AREAS := {
 	"desert": preload("res://scripts/areas/desert.gd"),
 	"hut": preload("res://scripts/areas/hut.gd"),
@@ -21,6 +22,8 @@ const PAD := 0.8
 const REACH := 1.0
 const PLAYER_RADIUS := 0.75
 
+## The app (title menu / mode switcher); null when run on its own.
+var app = null
 var player
 var camera: Camera3D
 var ui
@@ -53,7 +56,7 @@ func _ready() -> void:
 	ui = UIScript.new()
 	ui.world = self
 	add_child(ui)
-	load_area(GameState.current_area, "start")
+	load_area(GameState.current_area, "start", GameState.player_pos)
 	for a in OS.get_cmdline_user_args():
 		if a.begins_with("--shots="):
 			_take_screenshots(a.substr(8))
@@ -100,7 +103,10 @@ func _take_screenshots(dir: String) -> void:
 	load_area("hut", "door")
 	await _frames(60)
 	_snap(dir + "/4_hut.png")
-	get_tree().quit()
+	if app != null:
+		app.after_game_shots(dir)
+	else:
+		get_tree().quit()
 
 
 func _place(p: Vector3, zoom: float) -> void:
@@ -121,7 +127,7 @@ func _snap(path: String) -> void:
 	print("Saved screenshot: ", path)
 
 
-func _setup_input() -> void:
+static func _setup_input() -> void:
 	var keys := {
 		"move_up": [KEY_W, KEY_UP],
 		"move_down": [KEY_S, KEY_DOWN],
@@ -129,8 +135,9 @@ func _setup_input() -> void:
 		"move_right": [KEY_D, KEY_RIGHT],
 	}
 	for action in keys:
-		if not InputMap.has_action(action):
-			InputMap.add_action(action)
+		if InputMap.has_action(action):
+			continue
+		InputMap.add_action(action)
 		for key in keys[action]:
 			var ev := InputEventKey.new()
 			ev.physical_keycode = key
@@ -157,15 +164,16 @@ func _build_marker() -> void:
 # --- Areas -----------------------------------------------------------------
 
 func load_area(area_id: String, spawn_id: String, pos = null) -> void:
-	if not AREAS.has(area_id):
-		area_id = "desert"
 	if area != null:
 		remove_child(area)
 		area.queue_free()
 	hovered = null
 	pending = {}
 	nav = NavGrid.new()
-	area = AREAS[area_id].new()
+	area = _make_area(area_id)
+	if area == null:
+		area_id = "desert"
+		area = AREAS.desert.new()
 	area.name = "Area"
 	area.nav = nav
 	add_child(area)
@@ -174,7 +182,8 @@ func load_area(area_id: String, spawn_id: String, pos = null) -> void:
 	rebuild_nav()
 	GameState.current_area = area_id
 
-	var p: Vector3 = pos if pos != null else area.spawns.get(spawn_id, Vector3.ZERO)
+	var fallback: Vector3 = area.spawns.get("start", area.spawns.values()[0] if not area.spawns.is_empty() else Vector3.ZERO)
+	var p: Vector3 = pos if pos != null else area.spawns.get(spawn_id, fallback)
 	player.global_position = p
 	player.velocity = Vector3.ZERO
 	player.stop()
@@ -184,6 +193,21 @@ func load_area(area_id: String, spawn_id: String, pos = null) -> void:
 	marker.visible = false
 	ui.set_area_name(area.area_name)
 	loading = false
+
+
+## Built-in areas by id, or "lvl:<id>" for levels made in the Level Editor.
+func _make_area(area_id: String):
+	if area_id.begins_with("lvl:"):
+		var lvl = Library.levels.get(area_id.substr(4))
+		if lvl == null:
+			return null
+		var a = CustomArea.new()
+		a.level = lvl
+		a.level_id = area_id.substr(4)
+		return a
+	if AREAS.has(area_id):
+		return AREAS[area_id].new()
+	return null
 
 
 func rebuild_nav() -> void:

@@ -12,6 +12,7 @@ config/features=PackedStringArray("4.3", "GL Compatibility")
 [autoload]
 
 GameState="*res://scripts/game_state.gd"
+Library="*res://scripts/library.gd"
 
 [display]
 

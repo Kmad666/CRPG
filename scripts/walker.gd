@@ -15,7 +15,7 @@ var model: Node3D
 var _stuck_t := 0.0
 
 
-func make_body(robe: Color, eyes: Color) -> void:
+func make_body(robe: Color, eyes: Color, custom: Node3D = null) -> void:
 	collision_layer = 1
 	collision_mask = 1
 	var shape := CollisionShape3D.new()
@@ -25,7 +25,7 @@ func make_body(robe: Color, eyes: Color) -> void:
 	shape.shape = cap
 	shape.position.y = HEIGHT / 2.0
 	add_child(shape)
-	model = OgreModel.build(robe, eyes)
+	model = custom if custom != null else OgreModel.build(robe, eyes)
 	add_child(model)
 
 

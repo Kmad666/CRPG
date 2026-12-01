@@ -33,6 +33,14 @@ func setup(p_id: String, p_name: String, p_kind: String, size: Vector3,
 	add_child(_shape)
 
 
+## Fit the click/collision box to a local-space bounding box.
+func setup_box(box: AABB) -> void:
+	var shape: BoxShape3D = _shape.shape
+	shape.size = Vector3(maxf(box.size.x, 0.3), maxf(box.size.y, 0.3), maxf(box.size.z, 0.3))
+	_shape.position = box.get_center()
+	radius = maxf(box.size.x, box.size.z) * 0.5
+
+
 func set_solid(solid: bool) -> void:
 	collision_layer = 1 if solid else 2
 

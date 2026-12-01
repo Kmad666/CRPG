@@ -10,6 +10,9 @@ var kind := "talk"
 var data := {}
 var radius := 0.9
 var robe := Color(0.4, 0.36, 0.3)
+var eyes := Color(1.0, 0.55, 0.2)
+## Optional body from the Model Editor (replaces the ogre).
+var custom_visual: Node3D = null
 var home := Vector3.ZERO
 var wander_radius := 2.5
 var nav = null
@@ -27,7 +30,7 @@ func setup(p_id: String, p_name: String, p_robe: Color, p_data: Dictionary) -> v
 
 func _ready() -> void:
 	speed = 1.8
-	make_body(robe, Color(1.0, 0.55, 0.2))
+	make_body(robe, eyes, custom_visual)
 	home = global_position
 
 

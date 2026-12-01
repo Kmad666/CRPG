@@ -29,7 +29,7 @@ var dlg_panel: PanelContainer
 var dlg_scroll: ScrollContainer
 var dlg_log: VBoxContainer
 var dlg_options: RichTextLabel
-var dlg_id := ""
+var dlg_data := {}
 var dlg_actor = null
 var dlg_choices: Array = []
 var _option_text := ""
@@ -397,14 +397,18 @@ func _unhandled_input(event: InputEvent) -> void:
 
 # --- Dialogue --------------------------------------------------------------
 
-func start_dialogue(dialogue_id: String, actor) -> void:
-	var d: Dictionary = Dialogues.DATA[dialogue_id]
+## `dialogue` is an id from data/dialogues.gd, or a dialogue Dictionary
+## (custom levels build simple ones from an NPC's "says" text).
+func start_dialogue(dialogue, actor) -> void:
+	var d: Dictionary = dialogue if dialogue is Dictionary else Dialogues.DATA.get(dialogue, {})
+	if d.is_empty():
+		return
 	var start := "end"
 	for e in d.entry:
 		if GameState.check(e.get("if", [])):
 			start = e.node
 			break
-	dlg_id = dialogue_id
+	dlg_data = d
 	dlg_actor = actor
 	close_panels()
 	for c in dlg_log.get_children():
@@ -415,10 +419,10 @@ func start_dialogue(dialogue_id: String, actor) -> void:
 
 
 func _show_node(node_id: String) -> void:
-	if node_id == "end" or not Dialogues.DATA[dlg_id].nodes.has(node_id):
+	if node_id == "end" or not dlg_data.nodes.has(node_id):
 		_end_dialogue()
 		return
-	var n: Dictionary = Dialogues.DATA[dlg_id].nodes[node_id]
+	var n: Dictionary = dlg_data.nodes[node_id]
 	GameState.apply(n.get("effects", []))
 	var speaker: String = n.get("speaker", dlg_actor.display_name if dlg_actor else "")
 	var text: String = n.text
@@ -613,7 +617,7 @@ func _inventory_text() -> String:
 		return "[color=#a89a80]Empty hands.[/color]"
 	var t := ""
 	for item_id in GameState.inventory:
-		var it: Dictionary = Content.ITEMS[item_id]
+		var it: Dictionary = GameState.item_info(item_id)
 		t += "[color=#d9b45a]%s[/color]\n[color=#a89a80]%s[/color]\n\n" % [it.name, it.desc]
 	return t
 

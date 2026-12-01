@@ -21,6 +21,8 @@ var quests := {}
 var current_area := "desert"
 var player_pos = null
 var in_dialogue := false
+## Items invented in custom levels: id -> {"name", "desc"}
+var custom_items := {}
 
 
 func _ready() -> void:
@@ -36,8 +38,10 @@ func new_game() -> void:
 	for f in Content.FACTIONS:
 		reputation[f] = 0
 	quests = {}
+	custom_items = {}
 	current_area = "desert"
 	player_pos = null
+	in_dialogue = false
 
 
 # --- Checks -----------------------------------------------------------------
@@ -137,16 +141,26 @@ func apply(effects: Array) -> void:
 	changed.emit()
 
 
+func item_info(item_id: String) -> Dictionary:
+	if Content.ITEMS.has(item_id):
+		return Content.ITEMS[item_id]
+	return custom_items.get(item_id, {"name": item_id, "desc": ""})
+
+
+func register_item(item_id: String, item_name: String, desc: String) -> void:
+	custom_items[item_id] = {"name": item_name, "desc": desc}
+
+
 func give_item(item_id: String) -> void:
 	inventory.append(item_id)
-	toast.emit("Took: " + Content.ITEMS[item_id].name)
+	toast.emit("Took: " + item_info(item_id).name)
 	changed.emit()
 
 
 func take_item(item_id: String) -> void:
 	if inventory.has(item_id):
 		inventory.erase(item_id)
-		toast.emit("Lost: " + Content.ITEMS[item_id].name)
+		toast.emit("Lost: " + item_info(item_id).name)
 		changed.emit()
 
 
@@ -203,6 +217,7 @@ func save_game(pos: Vector3) -> bool:
 	var d := {
 		"stats": stats, "perks": perks, "inventory": inventory, "flags": flags,
 		"reputation": reputation, "quests": quests, "area": current_area,
+		"custom_items": custom_items,
 		"pos": [pos.x, pos.y, pos.z],
 	}
 	var f := FileAccess.open(SAVE_PATH, FileAccess.WRITE)
@@ -232,6 +247,7 @@ func load_game() -> bool:
 	for f in d.get("reputation", {}):
 		reputation[f] = int(d.reputation[f])
 	quests = d.get("quests", {})
+	custom_items = d.get("custom_items", {})
 	current_area = d.get("area", "desert")
 	var p: Array = d.get("pos", [0, 0, 0])
 	player_pos = Vector3(p[0], p[1], p[2])
