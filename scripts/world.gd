@@ -65,8 +65,8 @@ func _take_screenshots(dir: String) -> void:
 	await _frames(90)
 	_snap(dir + "/1_desert.png")
 	# Close-up of the player ogre, away from Bolg.
-	_place(Vector3(-6, 0, 10), 7.0)
-	player.rotation.y = deg_to_rad(40)
+	_place(Vector3(-6, 0, 10), 6.5)
+	player.rotation.y = deg_to_rad(-45)  # side profile to the camera
 	await _frames(30)
 	_snap(dir + "/2_ogre_closeup.png")
 	# Walk into Bolg's bark range: he starts the conversation.
