@@ -108,7 +108,8 @@ func _build_stage() -> void:
 			Vector3(0, 0.02, -5.4), Vector3(-90, 0, 0), Vector3.ONE, false)
 
 	ref_ogre = OgreModel.build(Color(0.3, 0.27, 0.23), Color(0.6, 0.4, 0.2))
-	ref_ogre.position = Vector3(-4.2, 0, 1.5)
+	ref_ogre.position = Vector3(3.4, 0, -1.2)
+	ref_ogre.rotation_degrees.y = -60
 	add_child(ref_ogre)
 
 	camera = Camera3D.new()

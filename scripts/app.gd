@@ -225,8 +225,8 @@ func _build_menu_stage() -> void:
 	ground.material_override = gm
 	menu_stage.add_child(ground)
 	var ogre := OgreModel.build(Color(0.55, 0.3, 0.18))
-	ogre.position = Vector3(-2.6, 0, 0.5)
-	ogre.rotation_degrees.y = 160
+	ogre.position = Vector3(-3.0, 0, 3.0)
+	ogre.rotation_degrees.y = -15
 	menu_stage.add_child(ogre)
 	var cam := Camera3D.new()
 	cam.fov = 40
