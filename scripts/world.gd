@@ -195,15 +195,14 @@ func load_area(area_id: String, spawn_id: String, pos = null) -> void:
 	loading = false
 
 
-## Built-in areas by id, or "lvl:<id>" for levels made in the Level Editor.
+## Levels from the Level Editor ("desert", or "lvl:<id>"); falls back to the
+## hand-built areas in AREAS.
 func _make_area(area_id: String):
-	if area_id.begins_with("lvl:"):
-		var lvl = Library.levels.get(area_id.substr(4))
-		if lvl == null:
-			return null
+	var key := area_id.substr(4) if area_id.begins_with("lvl:") else area_id
+	if Library.levels.has(key):
 		var a = CustomArea.new()
-		a.level = lvl
-		a.level_id = area_id.substr(4)
+		a.level = Library.levels[key]
+		a.level_id = key
 		return a
 	if AREAS.has(area_id):
 		return AREAS[area_id].new()

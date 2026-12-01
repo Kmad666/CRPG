@@ -11,8 +11,8 @@ extends Node3D
 const CustomArea := preload("res://scripts/areas/custom_area.gd")
 const Prefabs := preload("res://scripts/prefabs.gd")
 const Form := preload("res://scripts/editor/form.gd")
-const Dialogues := preload("res://scripts/data/dialogues.gd")
 const LP := preload("res://scripts/lowpoly.gd")
+const Content := preload("res://scripts/data/content.gd")
 
 const CAM_OFFSET := Vector3(12, 15, 12)
 const SNAP := 0.5
@@ -496,6 +496,7 @@ func _build_ui() -> void:
 	var fill := Control.new()
 	fill.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	bar.add_child(fill)
+	bar.add_child(_btn("Dialogue Editor", _go_dialogue_editor))
 	bar.add_child(_btn("Model Editor", _go_model_editor))
 	bar.add_child(_btn("Menu", _go_menu))
 
@@ -548,6 +549,11 @@ func _build_ui() -> void:
 func _go_model_editor() -> void:
 	if app:
 		app.open_model_editor("")
+
+
+func _go_dialogue_editor() -> void:
+	if app:
+		app.open_dialogue_editor("")
 
 
 func _go_menu() -> void:
@@ -671,8 +677,8 @@ func _model_choices(include_ogre: bool) -> Array:
 
 func _dialogue_choices() -> Array:
 	var out := [["", "(use the text below)"]]
-	for id in Dialogues.DATA:
-		out.append([id, "Tree: " + id])
+	for c in Library.dialogue_choices():
+		out.append([c[0], "Tree: " + str(c[1])])
 	return out
 
 
@@ -749,6 +755,10 @@ func _prop_fields(o: Dictionary) -> void:
 	_transform_fields(o)
 	var action: String = o.get("action", "none")
 	if action == "pickup":
+		var items := [["", "New item (named below)"]]
+		for id in Content.ITEMS:
+			items.append([id, "Story item: " + str(Content.ITEMS[id].name)])
+		form.choice("Gives", items, str(o.get("item_id", "")), func(v): _set_field("item_id", v))
 		form.line("Item name", str(o.get("item_name", "")), func(v): _set_field("item_name", v))
 	if action == "door":
 		form.spacer(4)
@@ -765,6 +775,15 @@ func _prop_fields(o: Dictionary) -> void:
 		form.choice("Dialogue", _dialogue_choices(), str(o.get("dialogue", "")), func(v): _set_field("dialogue", v))
 		form.text_box("Says / reads", str(o.get("say", "")), func(v): _set_field("say", v))
 	form.text_box("Description (examine)", str(o.get("desc", "")), func(v): _set_field("desc", v))
+	_condition_fields(o)
+
+
+func _condition_fields(o: Dictionary) -> void:
+	form.spacer(4)
+	var c = o.get("conditions", "")
+	var text: String = ", ".join(c) if c is Array else str(c)
+	form.line("Show only if", text, func(v): _set_field("conditions", v))
+	form.note("World state: the object only exists while these are true. Comma-separated: a flag like bolg_dead, !flag for \"not\", has:item_id, quest_active:id, quest_done:id, perk:id. Leave empty to always show.")
 
 
 func _npc_fields(o: Dictionary) -> void:
@@ -779,7 +798,8 @@ func _npc_fields(o: Dictionary) -> void:
 	form.note("Calls out: starts talking on their own when the player comes close.")
 	form.choice("Dialogue", _dialogue_choices(), str(o.get("dialogue", "")), func(v): _set_field("dialogue", v))
 	form.text_box("Says", str(o.get("say", "")), func(v): _set_field("say", v))
-	form.note("Psionic ogres: try purple eyes.")
+	form.note("Psionic ogres: try purple eyes. A negative Height sinks them into the ground.")
+	_condition_fields(o)
 
 
 func _spawn_fields(o: Dictionary) -> void:

@@ -54,7 +54,7 @@ Build levels for the story without touching code.
 - **Move and change:** click to select, drag to move. Q/E rotates (Shift: 90°), +/- scales, PgUp/PgDn raises or lowers, Del deletes, Ctrl+D duplicates, Ctrl+Z undoes, Ctrl+S saves. Pan with right-drag, middle-drag or WASD; zoom with the wheel.
 - **Inspector (right):**
   - *Objects* have a name, a model, a description, and an **Action**: nothing, examine, pick up (becomes an item), **door**, or talk/read.
-  - *NPCs* have a name, a body (ogre or any of your models), robe and eye colours, wander radius, **Calls out** (they start the conversation), and either a dialogue tree from `data/dialogues.gd` or simple **Says** text.
+  - *NPCs* have a name, a body (ogre or any of your models), robe and eye colours, wander radius, **Calls out** (they start the conversation), and either a dialogue tree from the Dialogue Editor or simple **Says** text.
   - *Spawn points* are where doors drop the player. A level starts the player at `start`.
 - **Doors:** set any object's Action to **Door**, then pick the level and arrival spawn. That can be a built-in area (desert, hut) or any saved level.
 - **Level settings** (nothing selected): name, size, ground (mud, sand, ash, stone, planks), mood (waste, night, interior), camera zoom.
@@ -82,7 +82,7 @@ scripts/
   ui.gd               HUD, dialogue, level-up popup, character/inventory/journal
   game_state.gd       autoload: stats, perks, items, flags, rep, quests, save/load
   data/content.gd     stats, factions, items, perks, quests (+ outcomes)
-  data/dialogues.gd   dialogue trees (format documented at the top)
+  dialogues/          dialogue trees (edit in the Dialogue Editor)
   ogre_model.gd       the low-poly robed Ogre
   lowpoly.gd          flat-shaded mesh + material helpers (cached)
   walker.gd / player.gd / npc.gd

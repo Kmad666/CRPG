@@ -11,12 +11,16 @@ extends "res://scripts/areas/area_base.gd"
 ##   npc   - {"name", "model": "ogre" or "custom:<id>", "robe", "eyes",
 ##            "dialogue", "say", "bark", "wander"}
 ##   spawn - {"spawn_id"}  (where doors can drop the player)
-## Every object also has "uid", "pos" [x,y,z], "rot" (degrees), "scale".
+## Every object also has "uid", "pos" [x,y,z], "rot" (degrees), "scale",
+## and optional "conditions": "flag, !other_flag, has:item, quest_done:id"
+## — the object only exists while all of them are true (re-checked after
+## every conversation), which is how the world reacts to your choices.
+## Pickups may set "item_id" to give a story item from data/content.gd.
 
 const Prefabs := preload("res://scripts/prefabs.gd")
 const Models := preload("res://scripts/models.gd")
 const OgreModel := preload("res://scripts/ogre_model.gd")
-const Dialogues := preload("res://scripts/data/dialogues.gd")
+const Content := preload("res://scripts/data/content.gd")
 
 const GROUNDS := {
 	"mud": [Color(0.36, 0.31, 0.24), Color(0.2, 0.17, 0.13)],
@@ -48,6 +52,8 @@ func build() -> void:
 		_outline(w, d)
 	else:
 		_edge_walls(w, d)
+		if env != "interior":
+			_dust(w, d)
 	object_nodes = []
 	var objs: Array = level.get("objects", [])
 	for i in objs.size():
@@ -157,6 +163,32 @@ func _edge_walls(w: float, d: float) -> void:
 	blocker(Vector3(w / 2.0 + 0.5, 2, 0), Vector3(1, 4, d + 2))
 
 
+## Drifting ash in the poison air.
+func _dust(w: float, d: float) -> void:
+	var p := CPUParticles3D.new()
+	p.amount = 160
+	p.lifetime = 6.0
+	p.preprocess = 6.0
+	p.emission_shape = CPUParticles3D.EMISSION_SHAPE_BOX
+	p.emission_box_extents = Vector3(w * 0.7, 3, d * 0.7)
+	p.direction = Vector3(1, 0, 0.3)
+	p.spread = 15.0
+	p.gravity = Vector3(0, -0.35, 0)
+	p.initial_velocity_min = 1.5
+	p.initial_velocity_max = 3.0
+	var q := QuadMesh.new()
+	q.size = Vector2(0.12, 0.12)
+	var m := StandardMaterial3D.new()
+	m.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
+	m.transparency = BaseMaterial3D.TRANSPARENCY_ALPHA
+	m.billboard_mode = BaseMaterial3D.BILLBOARD_PARTICLES
+	m.albedo_color = Color(0.5, 0.48, 0.42, 0.45)
+	q.material = m
+	p.mesh = q
+	p.position = Vector3(0, 2, 0)
+	add_child(p)
+
+
 ## Editor only: shows the walkable edge of the level.
 func _outline(w: float, d: float) -> void:
 	var m := LP.mat(Color(0.95, 0.75, 0.35, 1.0), 0.0, true)
@@ -182,7 +214,51 @@ func make_visual(model_id: String, robe := Color(0.42, 0.36, 0.28), eyes := Colo
 	return Prefabs.build(model_id)
 
 
+func conditions_of(o: Dictionary) -> Array:
+	var c = o.get("conditions", "")
+	if c is Array:
+		return c
+	var out := []
+	for part in str(c).split(","):
+		var t := part.strip_edges()
+		if t != "":
+			out.append(t)
+	return out
+
+
+func _wanted(o: Dictionary) -> bool:
+	return edit_mode or GameState.check(conditions_of(o))
+
+
+## Adds/removes conditional objects to match the current world state.
+func sync_state() -> void:
+	if edit_mode:
+		return
+	var objs: Array = level.get("objects", [])
+	for i in objs.size():
+		var o: Dictionary = objs[i]
+		if conditions_of(o).is_empty():
+			continue
+		var node = object_nodes[i]
+		var have: bool = node != null and is_instance_valid(node) and not node.is_queued_for_deletion()
+		var want := _wanted(o)
+		if want and not have:
+			object_nodes[i] = _build_object(o, i)
+		elif have and not want:
+			_remove_object_node(node)
+			object_nodes[i] = null
+
+
+func _remove_object_node(node: Node3D) -> void:
+	if node.has_meta("block"):
+		obstacles.erase(node.get_meta("block"))
+	npcs.erase(node)
+	node.queue_free()
+
+
 func _build_object(o: Dictionary, i: int) -> Node3D:
+	if not _wanted(o):
+		return null
 	var pos := _v3(o.get("pos", [0, 0, 0]))
 	var rot_y := deg_to_rad(float(o.get("rot", 0)))
 	var scl := maxf(float(o.get("scale", 1.0)), 0.05)
@@ -222,13 +298,17 @@ func _build_prop(o: Dictionary, pos: Vector3, rot_y: float, scl: float) -> Node3
 		match action:
 			"pickup":
 				kind = "pickup"
-				var item_id := "lvl:" + _key(uid)
-				var item_name: String = o.get("item_name", "")
-				if item_name == "":
-					item_name = str(o.get("name", "Thing"))
-				data["item"] = item_id
-				if not edit_mode:
-					GameState.register_item(item_id, item_name, str(o.get("desc", "")))
+				var story_item: String = o.get("item_id", "")
+				if story_item != "" and Content.ITEMS.has(story_item):
+					data["item"] = story_item
+				else:
+					var item_id := "lvl:" + _key(uid)
+					var item_name: String = o.get("item_name", "")
+					if item_name == "":
+						item_name = str(o.get("name", "Thing"))
+					data["item"] = item_id
+					if not edit_mode:
+						GameState.register_item(item_id, item_name, str(o.get("desc", "")))
 			"door":
 				kind = "door"
 				data["area"] = str(o.get("target", "desert"))
@@ -258,7 +338,7 @@ func _build_prop(o: Dictionary, pos: Vector3, rot_y: float, scl: float) -> Node3
 	if solid and not edit_mode:
 		var c := bb.get_center()
 		var off := Vector2(c.x, c.z).rotated(-rot_y)
-		block(Vector2(pos.x, pos.z) + off, Vector2(bb.size.x, bb.size.z), rot_y)
+		holder.set_meta("block", block(Vector2(pos.x, pos.z) + off, Vector2(bb.size.x, bb.size.z), rot_y))
 	return holder
 
 
@@ -287,9 +367,11 @@ func _build_npc(o: Dictionary, pos: Vector3, rot_y: float, scl: float) -> Node3D
 		"bark": bool(o.get("bark", false)),
 		"bark_range": 6.5,
 	}
-	var n = add_npc(_key(uid), npc_name, pos, robe, data, eyes, custom)
+	var n = add_npc(_key(uid), npc_name, Vector3(pos.x, 0, pos.z), robe, data, eyes, custom)
 	n.rotation.y = rot_y
 	n.model.scale = Vector3.ONE * scl
+	n.model.position.y = pos.y  # negative = sunk into the ground
+	n.buried = pos.y < -0.5
 	n.wander_radius = float(o.get("wander", 0.0))
 	return n
 
@@ -310,10 +392,10 @@ func _build_spawn(o: Dictionary, pos: Vector3) -> Node3D:
 
 
 ## A dialogue for an NPC or talking object: a tree id from
-## data/dialogues.gd, or a simple one built from its "say" text.
+## the Library (Dialogue Editor), or a simple one built from its "say" text.
 static func dialogue_for(o: Dictionary):
 	var tree_id: String = o.get("dialogue", "")
-	if tree_id != "" and Dialogues.DATA.has(tree_id):
+	if tree_id != "" and Library.dialogues.has(tree_id):
 		return tree_id
 	var say: String = o.get("say", "")
 	if say.strip_edges() == "":

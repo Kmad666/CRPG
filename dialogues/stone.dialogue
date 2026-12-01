@@ -1,0 +1,207 @@
+{
+	"id": "stone",
+	"name": "The Listening Stone",
+	"entry": [
+		{
+			"if": [
+				"quest_done:the_call"
+			],
+			"node": "quiet"
+		},
+		{
+			"if": [
+				"quest_done:bolg_tithe"
+			],
+			"node": "call"
+		},
+		{
+			"if": [],
+			"node": "dormant"
+		}
+	],
+	"nodes": {
+		"dormant": {
+			"speaker": "The Listening Stone",
+			"text": "A slab of black glass taller than you. Cold, even here. You press a palm to it.\n\nNothing answers. Not yet.",
+			"options": [
+				{
+					"text": "[Leave]",
+					"next": "end"
+				}
+			]
+		},
+		"call": {
+			"speaker": "A Master (inside your skull)",
+			"text": "The moment your hand touches the stone, a voice opens inside your head like a door you didn't know was there.\n\n\"Little ogre. We felt you in the sand today.\"",
+			"extra": [
+				{
+					"if": [
+						"bolg_dead"
+					],
+					"text": "\"Bolg's mind went out like a coal dropped in water. You did that. Good. Or not good. We have not decided.\""
+				},
+				{
+					"if": [
+						"bolg_spared"
+					],
+					"text": "\"Bolg's mind is a bruise with your name on it. He will follow you now, whether he knows it or not.\""
+				},
+				{
+					"if": [
+						"bolg_tricked"
+					],
+					"text": "\"Bolg is sitting in a dune waiting for a sunset that won't cure him. We laughed. We don't laugh often.\""
+				},
+				{
+					"if": [
+						"bolg_informant"
+					],
+					"text": "\"Bolg thinks he spies for you. He spies for us. Now, so do you.\""
+				},
+				{
+					"if": [
+						"has:glass_eye"
+					],
+					"text": "\"And you carry an old-thing. We see it through your eyes. Keep it close. For now.\""
+				}
+			],
+			"effects": [
+				{
+					"quest_start": "the_call"
+				}
+			],
+			"options": [
+				{
+					"text": "\"What do you want?\"",
+					"next": "probe"
+				}
+			]
+		},
+		"probe": {
+			"speaker": "A Master (inside your skull)",
+			"text": "\"We want to know what you are.\"\n\nSomething presses against the inside of your skull, cold fingers in warm mud, sorting.",
+			"options": [
+				{
+					"text": "Show them stillness. Let them look.",
+					"next": "end_call",
+					"effects": [
+						{
+							"outcome": [
+								"the_call",
+								"peace"
+							]
+						}
+					]
+				},
+				{
+					"text": "Show them the fist. Push back.",
+					"next": "end_call",
+					"effects": [
+						{
+							"outcome": [
+								"the_call",
+								"violence"
+							]
+						}
+					]
+				},
+				{
+					"text": "Show them a false memory: a meek ogre who fetches things.",
+					"req": {
+						"cunning": 2
+					},
+					"next": "end_call",
+					"effects": [
+						{
+							"outcome": [
+								"the_call",
+								"cunning"
+							]
+						}
+					]
+				},
+				{
+					"text": "Grab the thought reaching into you, and crush it.",
+					"req": {
+						"violence": 2
+					},
+					"next": "end_call",
+					"effects": [
+						{
+							"flag": "hurt_a_master"
+						},
+						{
+							"outcome": [
+								"the_call",
+								"violence"
+							]
+						}
+					]
+				},
+				{
+					"text": "Ask them, gently, what they're afraid of.",
+					"req": {
+						"peace": 2
+					},
+					"next": "afraid",
+					"effects": [
+						{
+							"outcome": [
+								"the_call",
+								"peace"
+							]
+						}
+					]
+				},
+				{
+					"text": "\"Bolg tried to take the old-thing. Ask him why.\"",
+					"req": {
+						"perk": "forked_tongue"
+					},
+					"next": "end_call",
+					"effects": [
+						{
+							"flag": "framed_bolg"
+						},
+						{
+							"outcome": [
+								"the_call",
+								"cunning"
+							]
+						}
+					]
+				}
+			]
+		},
+		"afraid": {
+			"speaker": "A Master (inside your skull)",
+			"text": "The pressure stops. For a moment, nothing.\n\n\"...The small soft ones. We are afraid of the small soft ones.\"",
+			"options": [
+				{
+					"text": "...",
+					"next": "end_call"
+				}
+			]
+		},
+		"end_call": {
+			"speaker": "A Master (inside your skull)",
+			"text": "The pressure lifts. The voice leaves something behind, like a stone in a shoe:\n\n[b]A stray human has been seen in the Glass Flats. Bring it to us.[/b]",
+			"options": [
+				{
+					"text": "[Take your hand off the stone]",
+					"next": "end"
+				}
+			]
+		},
+		"quiet": {
+			"speaker": "The Listening Stone",
+			"text": "The stone is silent. The Glass Flats are waiting.",
+			"options": [
+				{
+					"text": "[Leave]",
+					"next": "end"
+				}
+			]
+		}
+	}
+}

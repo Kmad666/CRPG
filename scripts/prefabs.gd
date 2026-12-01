@@ -19,6 +19,7 @@ const LIST := [
 	["bedroll", "Bedroll", "Clutter"],
 	["listening_stone", "Listening Stone", "Clutter"],
 	["relic", "Glinting Relic", "Clutter"],
+	["rope_belt", "Dropped Rope Belt", "Clutter"],
 	["wall", "Wall (4 m)", "Structure"],
 	["wall_low", "Low Wall (4 m)", "Structure"],
 	["pillar", "Broken Pillar", "Structure"],
@@ -26,9 +27,10 @@ const LIST := [
 	["fence", "Fence (3 m)", "Structure"],
 	["door_frame", "Door", "Doors"],
 	["hut_flap", "Tent Flap", "Doors"],
+	["hide_flap", "Hide Flap (for tents)", "Doors"],
 	["portal", "Exit Marker", "Doors"],
 ]
-const NOT_SOLID := ["puddle", "portal", "relic", "bones"]
+const NOT_SOLID := ["puddle", "portal", "relic", "bones", "rope_belt", "hide_flap"]
 
 const STONE := Color(0.3, 0.28, 0.25)
 const WOOD := Color(0.42, 0.32, 0.22)
@@ -137,6 +139,11 @@ static func build(id: String) -> Node3D:
 					Vector3(0, 0.18, 0), Vector3(25, 0, 0))
 			LP.part(n, LP.cyl(0.17, 0.17, 0.16, 8), LP.mat(Color(0.55, 0.85, 1.0), 1.8),
 					Vector3(0, 0.19, 0), Vector3(25, 0, 0))
+		"rope_belt":
+			LP.part(n, LP.cyl(0.9, 0.9, 0.02, 8), LP.mat(Color(0.25, 0.14, 0.09)),
+					Vector3(0, 0.02, 0), Vector3.ZERO, Vector3.ONE, false)
+			LP.part(n, LP.torus(0.45, 0.55, 10, 4), LP.mat(ROPE), Vector3(0, 0.06, 0),
+					Vector3.ZERO, Vector3(1, 1, 0.7), false)
 		"wall":
 			LP.part(n, LP.box(Vector3(4, 3.2, 0.3)), LP.mat(WALL), Vector3(0, 1.6, 0))
 		"wall_low":
@@ -148,6 +155,13 @@ static func build(id: String) -> Node3D:
 			for k in 3:
 				LP.part(n, LP.cyl(0.04, 0.04, 1.4, 4), LP.mat(RUST), Vector3(-0.3 + k * 0.3, 6.6, 0.3),
 						Vector3(10 * k - 10, 0, 15), Vector3.ONE, false)
+			LP.part(n, LP.box(Vector3(2.2, 1.0, 0.12)), LP.mat(Color(0.12, 0.36, 0.2)),
+					Vector3(0.3, 3.6, 0.72), Vector3(0, 0, -8))
+			LP.part(n, LP.box(Vector3(1.6, 0.1, 0.13)), LP.mat(Color(0.85, 0.85, 0.8)),
+					Vector3(0.3, 3.65, 0.73), Vector3(0, 0, -8), Vector3.ONE, false)
+		"hide_flap":
+			LP.part(n, LP.box(Vector3(1.5, 2.6, 0.1)), LP.mat(HIDE.darkened(0.45)),
+					Vector3(0, 1.06, -0.4), Vector3(-35.5, 0, 0))
 		"tent":
 			LP.part(n, LP.cyl(0.15, 3.0, 4.2, 7), LP.mat(HIDE), Vector3(0, 2.1, 0))
 			for k in 3:

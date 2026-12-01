@@ -4,13 +4,14 @@ extends CanvasLayer
 ## threshold checks), level-up popup, and Character / Inventory / Journal.
 
 const Content := preload("res://scripts/data/content.gd")
-const Dialogues := preload("res://scripts/data/dialogues.gd")
 
 const GOLD := Color(0.86, 0.7, 0.4)
 const TEXT := Color(0.9, 0.85, 0.72)
 const LOCKED := "#6e6253"
 
 var world
+## Minimal = dialogue + popups only (used by the Dialogue Editor's Test).
+var minimal := false
 var root: Control
 var area_label: Label
 var hover_label: Label
@@ -54,7 +55,8 @@ func _ready() -> void:
 	root.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	root.theme = _make_theme()
 	add_child(root)
-	_build_top_bar()
+	if not minimal:
+		_build_top_bar()
 	_build_hover()
 	_build_toasts()
 	_build_text_panel()
@@ -380,6 +382,8 @@ func _unhandled_input(event: InputEvent) -> void:
 			_close_levelup()
 		get_viewport().set_input_as_handled()
 		return
+	if minimal:
+		return
 	match k:
 		KEY_C:
 			toggle_side("character")
@@ -397,10 +401,10 @@ func _unhandled_input(event: InputEvent) -> void:
 
 # --- Dialogue --------------------------------------------------------------
 
-## `dialogue` is an id from data/dialogues.gd, or a dialogue Dictionary
+## `dialogue` is a dialogue id from the Library, or a dialogue Dictionary
 ## (custom levels build simple ones from an NPC's "says" text).
 func start_dialogue(dialogue, actor) -> void:
-	var d: Dictionary = dialogue if dialogue is Dictionary else Dialogues.DATA.get(dialogue, {})
+	var d: Dictionary = dialogue if dialogue is Dictionary else Library.get_dialogue(str(dialogue))
 	if d.is_empty():
 		return
 	var start := "end"

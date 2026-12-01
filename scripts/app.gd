@@ -5,6 +5,7 @@ extends Node
 const WorldScript := preload("res://scripts/world.gd")
 const LevelEditor := preload("res://scripts/editor/level_editor.gd")
 const ModelEditor := preload("res://scripts/editor/model_editor.gd")
+const DialogueEditor := preload("res://scripts/editor/dialogue_editor.gd")
 const Form := preload("res://scripts/editor/form.gd")
 const OgreModel := preload("res://scripts/ogre_model.gd")
 
@@ -85,6 +86,14 @@ func open_model_editor(model_id: String) -> void:
 	back_btn.visible = false
 
 
+func open_dialogue_editor(dialogue_id: String) -> void:
+	var ed = DialogueEditor.new()
+	ed.app = self
+	ed.open_id = dialogue_id
+	_set_mode(ed)
+	back_btn.visible = false
+
+
 func _on_back() -> void:
 	if playtest_level != "":
 		open_level_editor(playtest_level)
@@ -118,8 +127,8 @@ func show_menu() -> void:
 	box.anchor_bottom = 0.5
 	box.offset_left = 90
 	box.offset_right = 430
-	box.offset_top = -230
-	box.offset_bottom = 230
+	box.offset_top = -250
+	box.offset_bottom = 250
 	box.add_theme_constant_override("separation", 10)
 	root.add_child(box)
 
@@ -168,6 +177,7 @@ func show_menu() -> void:
 
 	box.add_child(_menu_btn("Level Editor", open_level_editor.bind("")))
 	box.add_child(_menu_btn("Model Editor", open_model_editor.bind("")))
+	box.add_child(_menu_btn("Dialogue Editor", open_dialogue_editor.bind("")))
 
 
 func _on_play_picked() -> void:
@@ -283,6 +293,14 @@ func after_game_shots(dir: String) -> void:
 	mode_node.select(0)
 	await _frames(10)
 	_snap(dir + "/6_model_editor.png")
+	open_dialogue_editor("bolg")
+	await _frames(20)
+	mode_node._select("demand")
+	await _frames(20)
+	_snap(dir + "/9_dialogue_editor.png")
+	mode_node.test("demand")
+	await _frames(240)
+	_snap(dir + "/10_dialogue_test.png")
 	playtest("demo_camp")
 	await _frames(90)
 	_snap(dir + "/7_custom_level.png")

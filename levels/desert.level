@@ -1,0 +1,481 @@
+{
+	"id": "desert",
+	"name": "The Bleached Waste",
+	"width": 32,
+	"depth": 32,
+	"ground": "mud",
+	"env": "waste",
+	"zoom": 18,
+	"next_uid": 30,
+	"objects": [
+		{
+			"uid": 1,
+			"rot": 0,
+			"scale": 1.0,
+			"pos": [
+				-2.0,
+				0.0,
+				11.0
+			],
+			"type": "spawn",
+			"spawn_id": "start"
+		},
+		{
+			"uid": 2,
+			"rot": 0,
+			"scale": 1.0,
+			"pos": [
+				8.0,
+				0.0,
+				-4.4
+			],
+			"type": "spawn",
+			"spawn_id": "hut_door"
+		},
+		{
+			"uid": 3,
+			"rot": 0,
+			"scale": 1.33,
+			"pos": [
+				-4.0,
+				0.0,
+				-10.0
+			],
+			"type": "prop",
+			"model": "rock",
+			"name": "Rock",
+			"action": "none",
+			"solid": true,
+			"desc": ""
+		},
+		{
+			"uid": 4,
+			"rot": 47,
+			"scale": 1.67,
+			"pos": [
+				12.0,
+				0.0,
+				2.0
+			],
+			"type": "prop",
+			"model": "rock",
+			"name": "Rock",
+			"action": "none",
+			"solid": true,
+			"desc": ""
+		},
+		{
+			"uid": 5,
+			"rot": 94,
+			"scale": 2.0,
+			"pos": [
+				-13.0,
+				0.0,
+				4.0
+			],
+			"type": "prop",
+			"model": "rock",
+			"name": "Rock",
+			"action": "none",
+			"solid": true,
+			"desc": ""
+		},
+		{
+			"uid": 6,
+			"rot": 141,
+			"scale": 1.11,
+			"pos": [
+				-6.0,
+				0.0,
+				10.0
+			],
+			"type": "prop",
+			"model": "rock",
+			"name": "Rock",
+			"action": "none",
+			"solid": true,
+			"desc": ""
+		},
+		{
+			"uid": 7,
+			"rot": 188,
+			"scale": 1.56,
+			"pos": [
+				13.0,
+				0.0,
+				-14.0
+			],
+			"type": "prop",
+			"model": "rock",
+			"name": "Rock",
+			"action": "none",
+			"solid": true,
+			"desc": ""
+		},
+		{
+			"uid": 8,
+			"rot": 235,
+			"scale": 1.0,
+			"pos": [
+				2.0,
+				0.0,
+				-13.0
+			],
+			"type": "prop",
+			"model": "rock",
+			"name": "Rock",
+			"action": "none",
+			"solid": true,
+			"desc": ""
+		},
+		{
+			"uid": 9,
+			"rot": 282,
+			"scale": 1.78,
+			"pos": [
+				-14.0,
+				0.0,
+				-14.0
+			],
+			"type": "prop",
+			"model": "rock",
+			"name": "Rock",
+			"action": "none",
+			"solid": true,
+			"desc": ""
+		},
+		{
+			"uid": 10,
+			"rot": 329,
+			"scale": 1.22,
+			"pos": [
+				11.0,
+				0.0,
+				13.0
+			],
+			"type": "prop",
+			"model": "rock",
+			"name": "Rock",
+			"action": "none",
+			"solid": true,
+			"desc": ""
+		},
+		{
+			"uid": 11,
+			"rot": 0,
+			"scale": 1.05,
+			"pos": [
+				-3.0,
+				0.0,
+				4.0
+			],
+			"type": "prop",
+			"model": "puddle",
+			"name": "Sludge Pool",
+			"action": "none",
+			"solid": false,
+			"desc": ""
+		},
+		{
+			"uid": 12,
+			"rot": 51,
+			"scale": 0.78,
+			"pos": [
+				6.0,
+				0.0,
+				-1.0
+			],
+			"type": "prop",
+			"model": "puddle",
+			"name": "Sludge Pool",
+			"action": "none",
+			"solid": false,
+			"desc": ""
+		},
+		{
+			"uid": 13,
+			"rot": 102,
+			"scale": 1.32,
+			"pos": [
+				-8.0,
+				0.0,
+				8.0
+			],
+			"type": "prop",
+			"model": "puddle",
+			"name": "Sludge Pool",
+			"action": "none",
+			"solid": false,
+			"desc": ""
+		},
+		{
+			"uid": 14,
+			"rot": 153,
+			"scale": 1.12,
+			"pos": [
+				1.0,
+				0.0,
+				-6.0
+			],
+			"type": "prop",
+			"model": "puddle",
+			"name": "Sludge Pool",
+			"action": "none",
+			"solid": false,
+			"desc": ""
+		},
+		{
+			"uid": 15,
+			"rot": 204,
+			"scale": 0.87,
+			"pos": [
+				-12.0,
+				0.0,
+				-2.0
+			],
+			"type": "prop",
+			"model": "puddle",
+			"name": "Sludge Pool",
+			"action": "none",
+			"solid": false,
+			"desc": ""
+		},
+		{
+			"uid": 16,
+			"rot": 255,
+			"scale": 0.96,
+			"pos": [
+				10.0,
+				0.0,
+				9.0
+			],
+			"type": "prop",
+			"model": "puddle",
+			"name": "Sludge Pool",
+			"action": "none",
+			"solid": false,
+			"desc": ""
+		},
+		{
+			"uid": 17,
+			"rot": 306,
+			"scale": 0.67,
+			"pos": [
+				13.0,
+				0.0,
+				-6.0
+			],
+			"type": "prop",
+			"model": "puddle",
+			"name": "Sludge Pool",
+			"action": "none",
+			"solid": false,
+			"desc": ""
+		},
+		{
+			"uid": 18,
+			"rot": 0,
+			"scale": 1.0,
+			"pos": [
+				-7.0,
+				0.0,
+				-12.0
+			],
+			"type": "prop",
+			"model": "dead_tree",
+			"name": "Dead Tree",
+			"action": "none",
+			"solid": true,
+			"desc": ""
+		},
+		{
+			"uid": 19,
+			"rot": 70,
+			"scale": 1.0,
+			"pos": [
+				12.0,
+				0.0,
+				-2.5
+			],
+			"type": "prop",
+			"model": "dead_tree",
+			"name": "Dead Tree",
+			"action": "none",
+			"solid": true,
+			"desc": ""
+		},
+		{
+			"uid": 20,
+			"rot": 140,
+			"scale": 1.0,
+			"pos": [
+				-14.0,
+				0.0,
+				9.0
+			],
+			"type": "prop",
+			"model": "dead_tree",
+			"name": "Dead Tree",
+			"action": "none",
+			"solid": true,
+			"desc": ""
+		},
+		{
+			"uid": 21,
+			"rot": 210,
+			"scale": 1.0,
+			"pos": [
+				4.0,
+				0.0,
+				13.0
+			],
+			"type": "prop",
+			"model": "dead_tree",
+			"name": "Dead Tree",
+			"action": "none",
+			"solid": true,
+			"desc": ""
+		},
+		{
+			"uid": 22,
+			"rot": 0,
+			"scale": 1.0,
+			"pos": [
+				-11.0,
+				0.0,
+				-8.0
+			],
+			"type": "prop",
+			"model": "pillar",
+			"name": "Old Stone Pillar",
+			"action": "examine",
+			"solid": true,
+			"desc": "A pillar of grey stone, too straight to be natural, with rusted iron ribs poking out. A green slab hangs off it, scratched with white marks: EX T 12.\n\nThe Masters forbid reading old marks. You can't read anyway."
+		},
+		{
+			"uid": 23,
+			"rot": 0,
+			"scale": 1.6,
+			"pos": [
+				7.0,
+				0.0,
+				8.0
+			],
+			"type": "prop",
+			"model": "ribcage",
+			"name": "Huge Ribcage",
+			"action": "examine",
+			"solid": true,
+			"desc": "The ribs of something that used to be bigger than you. The sand-worms picked it clean a long time ago."
+		},
+		{
+			"uid": 24,
+			"rot": 0,
+			"scale": 1.0,
+			"pos": [
+				8.0,
+				0.0,
+				-9.0
+			],
+			"type": "prop",
+			"model": "tent",
+			"name": "Your Hut",
+			"action": "examine",
+			"solid": true,
+			"desc": "Your hut. Hides stitched over bone. It keeps the worst of the air out. Mostly."
+		},
+		{
+			"uid": 25,
+			"rot": 0,
+			"scale": 1.0,
+			"pos": [
+				8.0,
+				0.0,
+				-6.3
+			],
+			"type": "prop",
+			"model": "hide_flap",
+			"name": "Your Hut",
+			"action": "door",
+			"solid": false,
+			"desc": "Your hut. Hides stitched over bone. It keeps the worst of the air out. Mostly.",
+			"target": "hut",
+			"target_spawn": "door"
+		},
+		{
+			"uid": 26,
+			"rot": 0,
+			"scale": 1.0,
+			"pos": [
+				-9.0,
+				0.0,
+				-4.5
+			],
+			"type": "prop",
+			"model": "relic",
+			"name": "Something Glinting",
+			"action": "pickup",
+			"solid": false,
+			"desc": "Something round and glassy pokes out of the sand, catching the sick light.",
+			"item_id": "glass_eye"
+		},
+		{
+			"uid": 27,
+			"rot": 0,
+			"scale": 1.0,
+			"pos": [
+				3.0,
+				0.0,
+				1.0
+			],
+			"type": "npc",
+			"name": "Bolg",
+			"model": "ogre",
+			"robe": "#6b6152",
+			"eyes": "#ff8c33",
+			"dialogue": "bolg",
+			"say": "",
+			"bark": true,
+			"wander": 2.5,
+			"conditions": "!bolg_dead, !bolg_tricked"
+		},
+		{
+			"uid": 28,
+			"rot": 200,
+			"scale": 1.0,
+			"pos": [
+				-12.5,
+				-1.4,
+				12.5
+			],
+			"type": "npc",
+			"name": "Bolg",
+			"model": "ogre",
+			"robe": "#6b6152",
+			"eyes": "#ff8c33",
+			"dialogue": "bolg",
+			"say": "",
+			"bark": false,
+			"wander": 0.0,
+			"conditions": "bolg_tricked"
+		},
+		{
+			"uid": 29,
+			"rot": 0,
+			"scale": 1.0,
+			"pos": [
+				3.0,
+				0.0,
+				1.0
+			],
+			"type": "prop",
+			"model": "rope_belt",
+			"name": "Bolg's Rope Belt",
+			"action": "pickup",
+			"solid": false,
+			"desc": "All that's left above the sand. Eleven knots.",
+			"item_id": "bolg_belt",
+			"conditions": "bolg_dead"
+		}
+	]
+}

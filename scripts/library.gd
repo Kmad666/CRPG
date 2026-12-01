@@ -12,6 +12,8 @@ const USER_LEVELS := "user://levels"
 const USER_MODELS := "user://models"
 const RES_LEVELS := "res://levels"
 const RES_MODELS := "res://models"
+const USER_DIALOGUES := "user://dialogues"
+const RES_DIALOGUES := "res://dialogues"
 const BUILTIN_AREAS := {
 	"desert": {"name": "The Bleached Waste (built-in)", "spawns": ["start", "hut_door"]},
 	"hut": {"name": "Your Hut (built-in)", "spawns": ["door", "start"]},
@@ -19,6 +21,7 @@ const BUILTIN_AREAS := {
 
 var levels := {}
 var models := {}
+var dialogues := {}
 var _import_cb: Callable
 var _js_cb = null
 
@@ -30,6 +33,9 @@ func _ready() -> void:
 func reload() -> void:
 	levels = {}
 	models = {}
+	dialogues = {}
+	_load_dir(RES_DIALOGUES, ".dialogue", dialogues)
+	_load_dir(USER_DIALOGUES, ".dialogue", dialogues)
 	_load_dir(RES_LEVELS, ".level", levels)
 	_load_dir(USER_LEVELS, ".level", levels)
 	_load_dir(RES_MODELS, ".model", models)
@@ -97,6 +103,29 @@ func save_model(data: Dictionary) -> String:
 	return str(data.id)
 
 
+func save_dialogue(data: Dictionary) -> String:
+	if str(data.get("id", "")) == "":
+		data["id"] = _unique_id(data.get("name", "dialogue"), dialogues)
+	_write(USER_DIALOGUES, str(data.id) + ".dialogue", data)
+	dialogues[str(data.id)] = data.duplicate(true)
+	changed.emit()
+	return str(data.id)
+
+
+func get_dialogue(id: String) -> Dictionary:
+	return dialogues.get(id, {})
+
+
+## [[id, display name], ...] sorted by name.
+func dialogue_choices() -> Array:
+	var out := []
+	var ids := dialogues.keys()
+	ids.sort()
+	for id in ids:
+		out.append([id, str(dialogues[id].get("name", id))])
+	return out
+
+
 func _write(dir: String, file: String, data: Dictionary) -> void:
 	DirAccess.make_dir_recursive_absolute(dir)
 	var f := FileAccess.open(dir + "/" + file, FileAccess.WRITE)
@@ -111,7 +140,8 @@ func _write(dir: String, file: String, data: Dictionary) -> void:
 func area_choices() -> Array:
 	var out := []
 	for id in BUILTIN_AREAS:
-		out.append([id, BUILTIN_AREAS[id].name])
+		if not levels.has(id):
+			out.append([id, BUILTIN_AREAS[id].name])
 	var ids := levels.keys()
 	ids.sort()
 	for id in ids:
@@ -120,16 +150,17 @@ func area_choices() -> Array:
 
 
 func spawns_of(area_id: String) -> Array:
-	if BUILTIN_AREAS.has(area_id):
-		return BUILTIN_AREAS[area_id].spawns
-	if area_id.begins_with("lvl:") and levels.has(area_id.substr(4)):
+	var key := area_id.substr(4) if area_id.begins_with("lvl:") else area_id
+	if levels.has(key):
 		var out := []
-		for o in levels[area_id.substr(4)].get("objects", []):
+		for o in levels[key].get("objects", []):
 			if o.get("type", "") == "spawn":
 				out.append(str(o.get("spawn_id", "start")))
 		if out.is_empty():
 			out.append("start")
 		return out
+	if BUILTIN_AREAS.has(area_id):
+		return BUILTIN_AREAS[area_id].spawns
 	return ["start"]
 
 
@@ -163,7 +194,7 @@ func import_json(cb: Callable) -> void:
 			(function () {
 				var i = document.createElement('input');
 				i.type = 'file';
-				i.accept = '.level,.model,.json';
+				i.accept = '.level,.model,.dialogue,.json';
 				i.onchange = function (e) {
 					var f = e.target.files[0];
 					if (!f) return;
@@ -178,7 +209,7 @@ func import_json(cb: Callable) -> void:
 	var fd := FileDialog.new()
 	fd.file_mode = FileDialog.FILE_MODE_OPEN_FILE
 	fd.access = FileDialog.ACCESS_FILESYSTEM
-	fd.filters = PackedStringArray(["*.level, *.model, *.json ; Level or model"])
+	fd.filters = PackedStringArray(["*.level, *.model, *.dialogue, *.json ; Level, model or dialogue"])
 	fd.use_native_dialog = true
 	fd.file_selected.connect(_on_file_picked.bind(fd))
 	fd.canceled.connect(fd.queue_free)
