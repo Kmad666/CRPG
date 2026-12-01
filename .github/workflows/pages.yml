@@ -53,7 +53,7 @@ jobs:
           touch play/.gdignore
           git add -A play
           if git diff --cached --quiet; then echo "No build changes"; exit 0; fi
-          git commit -q -m "Web build for ${GITHUB_SHA::7} [skip ci]"
+          git commit -q -m "Web build for $(echo $GITHUB_SHA | cut -c1-7) [skip ci]"
           git pull -q --rebase origin main
           git push origin HEAD:main
 
