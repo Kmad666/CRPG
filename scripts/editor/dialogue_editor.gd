@@ -437,7 +437,7 @@ func _start_pane() -> void:
 	form.note("When the conversation opens, the first rule whose conditions are all true picks the opening node. Leave \"If\" empty for the default and keep it last.")
 	for i in dlg.entry.size():
 		var r: Dictionary = dlg.entry[i]
-		var card := _card()
+		var card = _card()
 		card.line("If", ", ".join(r.get("if", [])), func(v): r["if"] = parse_conditions(v))
 		var nodes := []
 		for id in _node_ids():
