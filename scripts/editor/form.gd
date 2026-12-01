@@ -3,7 +3,7 @@ extends VBoxContainer
 
 const GOLD := Color(0.86, 0.7, 0.4)
 const TEXT := Color(0.9, 0.85, 0.72)
-const LABEL_W := 92.0
+const LABEL_W := 80.0
 
 
 static func make_theme() -> Theme:
@@ -121,7 +121,7 @@ func _spin(value: float, min_v: float, max_v: float, step: float) -> SpinBox:
 	s.allow_greater = true
 	s.allow_lesser = true
 	s.value = value
-	s.custom_minimum_size.x = 64
+	s.custom_minimum_size.x = 48
 	s.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	return s
 

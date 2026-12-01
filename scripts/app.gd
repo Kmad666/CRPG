@@ -202,7 +202,7 @@ func _build_menu_stage() -> void:
 	env.background_color = Color(0.13, 0.12, 0.095)
 	env.ambient_light_source = Environment.AMBIENT_SOURCE_COLOR
 	env.ambient_light_color = Color(0.42, 0.4, 0.34)
-	env.ambient_light_energy = 0.4
+	env.ambient_light_energy = 0.6
 	env.fog_enabled = true
 	env.fog_light_color = Color(0.16, 0.15, 0.12)
 	env.fog_density = 0.05
@@ -211,7 +211,7 @@ func _build_menu_stage() -> void:
 	we.environment = env
 	menu_stage.add_child(we)
 	var sun := DirectionalLight3D.new()
-	sun.rotation_degrees = Vector3(-25, 60, 0)
+	sun.rotation_degrees = Vector3(-35, 200, 0)
 	sun.light_color = Color(0.85, 0.78, 0.62)
 	sun.light_energy = 0.9
 	sun.shadow_enabled = true
@@ -225,8 +225,8 @@ func _build_menu_stage() -> void:
 	ground.material_override = gm
 	menu_stage.add_child(ground)
 	var ogre := OgreModel.build(Color(0.55, 0.3, 0.18))
-	ogre.position = Vector3(1.6, 0, 0)
-	ogre.rotation_degrees.y = 25
+	ogre.position = Vector3(-2.6, 0, 0.5)
+	ogre.rotation_degrees.y = 160
 	menu_stage.add_child(ogre)
 	var cam := Camera3D.new()
 	cam.fov = 40

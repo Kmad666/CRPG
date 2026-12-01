@@ -26,8 +26,8 @@ var undo: Array = []
 var camera: Camera3D
 var yaw := -35.0
 var pitch := -22.0
-var dist := 6.5
-var target := Vector3(0, 1.0, 0)
+var dist := 8.5
+var target := Vector3(0, 1.4, 0)
 var vis: Node3D
 var ref_ogre: Node3D
 
@@ -108,7 +108,7 @@ func _build_stage() -> void:
 			Vector3(0, 0.02, -5.4), Vector3(-90, 0, 0), Vector3.ONE, false)
 
 	ref_ogre = OgreModel.build(Color(0.3, 0.27, 0.23), Color(0.6, 0.4, 0.2))
-	ref_ogre.position = Vector3(-3.2, 0, 0.5)
+	ref_ogre.position = Vector3(-4.2, 0, 1.5)
 	add_child(ref_ogre)
 
 	camera = Camera3D.new()
@@ -545,7 +545,7 @@ func _build_ui() -> void:
 	right.anchor_left = 1
 	right.anchor_right = 1
 	right.anchor_bottom = 1
-	right.offset_left = -320
+	right.offset_left = -370
 	right.offset_right = -6
 	right.offset_top = 50
 	right.offset_bottom = -30
@@ -562,7 +562,7 @@ func _build_ui() -> void:
 	status.set_anchors_preset(Control.PRESET_BOTTOM_WIDE)
 	status.offset_top = -26
 	status.offset_left = 214
-	status.offset_right = -326
+	status.offset_right = -376
 	status.clip_text = true
 	status.add_theme_font_size_override("font_size", 12)
 	ui.add_child(status)
