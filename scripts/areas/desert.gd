@@ -1,13 +1,15 @@
 extends "res://scripts/areas/area_base.gd"
-## The Bleached Waste: open desert under a poison-yellow sky.
+## The Bleached Waste: churned mud flats under a dead, dirty sky.
 ## Contains the player's hut, Bolg, an old human ruin and a buried relic.
 
 const HALF := 16.0
-const SAND := Color(0.78, 0.63, 0.4)
-const SAND_DARK := Color(0.6, 0.46, 0.28)
-const BONE := Color(0.84, 0.79, 0.66)
-const STONE := Color(0.55, 0.5, 0.42)
-const HIDE := Color(0.45, 0.33, 0.22)
+const SAND := Color(0.36, 0.31, 0.24)
+const SAND_DARK := Color(0.2, 0.17, 0.13)
+const BONE := Color(0.6, 0.56, 0.47)
+const STONE := Color(0.3, 0.28, 0.25)
+const HIDE := Color(0.3, 0.23, 0.17)
+const MUD := Color(0.09, 0.075, 0.06)
+const DEAD_WOOD := Color(0.17, 0.15, 0.13)
 const BOLG_HOME := Vector3(3, 0, 1)
 const BOLG_DUNE := Vector3(-12.5, 0, 12.5)
 const BOLG_ROBE := Color(0.42, 0.38, 0.32)
@@ -22,12 +24,15 @@ func build() -> void:
 	cam_size = 18.0
 	spawns = {"start": Vector3(-2, 0, 11), "hut_door": Vector3(8, 0, -4.4)}
 
-	set_environment(Color(0.7, 0.64, 0.4), Color(0.78, 0.66, 0.46), 0.55,
-			Color(0.74, 0.66, 0.42), 0.012)
-	add_sun(Vector3(-50, 40, 0), Color(1.0, 0.88, 0.62), 1.15)
+	# Overcast, sickly olive-grey sky; dirty haze; weak low sun.
+	set_environment(Color(0.25, 0.24, 0.19), Color(0.42, 0.4, 0.34), 0.4,
+			Color(0.27, 0.25, 0.2), 0.022)
+	add_sun(Vector3(-32, 40, 0), Color(0.82, 0.78, 0.64), 0.75)
 	add_ground(Vector2(140, 140))
 	_edge_walls()
 	_dunes()
+	_puddles()
+	_dead_trees()
 	_rocks()
 	_ruin()
 	_ribcage()
@@ -122,6 +127,43 @@ func _tri(verts: PackedVector3Array, norms: PackedVector3Array, cols: PackedColo
 		cols.append(col)
 
 
+## Standing pools of black sludge with a dull oily sheen. Walkable.
+func _puddles() -> void:
+	var m := StandardMaterial3D.new()
+	m.albedo_color = MUD
+	m.roughness = 0.12
+	m.metallic_specular = 0.8
+	var pools := [
+		[Vector3(-3, 0, 4), 2.2, 1.3], [Vector3(6, 0, -1), 1.6, 1.0], [Vector3(-8, 0, 8), 2.8, 1.6],
+		[Vector3(1, 0, -6), 1.4, 2.0], [Vector3(-12, 0, -2), 1.8, 1.1], [Vector3(10, 0, 9), 2.0, 1.2],
+		[Vector3(13, 0, -6), 1.3, 0.9],
+	]
+	for i in pools.size():
+		var p: Vector3 = pools[i][0]
+		LP.part(self, LP.cyl(1.0, 1.0, 0.02, 7), m, p + Vector3(0, 0.01, 0),
+				Vector3(0, i * 51.0, 0), Vector3(pools[i][1], 1, pools[i][2]), false)
+		# Darker churned rim
+		LP.part(self, LP.cyl(1.0, 1.0, 0.015, 7), LP.mat(SAND_DARK.darkened(0.3)),
+				p + Vector3(0, 0.003, 0), Vector3(0, i * 51.0 + 20.0, 0),
+				Vector3(pools[i][1] * 1.35, 1, pools[i][2] * 1.4), false)
+
+
+## Leafless, crooked trunks. Nothing grows here any more.
+func _dead_trees() -> void:
+	var wood := LP.mat(DEAD_WOOD)
+	var trees := [Vector3(-7, 0, -12), Vector3(12, 0, -2.5), Vector3(-14, 0, 9), Vector3(4, 0, 13)]
+	for i in trees.size():
+		var p: Vector3 = trees[i]
+		var lean := 8.0 + i * 5.0
+		LP.part(self, LP.cyl(0.08, 0.28, 4.2, 5), wood, p + Vector3(0, 2.0, 0),
+				Vector3(lean, i * 70.0, 0))
+		for k in 3:
+			LP.part(self, LP.cyl(0.03, 0.09, 1.6 - k * 0.3, 4), wood,
+					p + Vector3(0, 2.4 + k * 0.6, 0), Vector3(55 - k * 10, i * 70.0 + k * 115.0, 0),
+					Vector3.ONE, false)
+		blocker(p + Vector3(0, 1.5, 0), Vector3(0.6, 3, 0.6))
+
+
 func _rocks() -> void:
 	var rocks := [
 		[Vector3(-4, 0, -10), 1.2], [Vector3(12, 0, 2), 1.5], [Vector3(-13, 0, 4), 1.8],
@@ -141,7 +183,7 @@ func _rocks() -> void:
 func _ruin() -> void:
 	var it := add_interactable("ruin", "Old Stone Pillar", "examine", Vector3(-11, 0, -8),
 			Vector3(3, 7, 3), {"desc": "A pillar of grey stone, too straight to be natural, with rusted iron ribs poking out. A green slab hangs off it, scratched with white marks: EX T 12.\n\nThe Masters forbid reading old marks. You can't read anyway."})
-	var concrete := LP.mat(Color(0.6, 0.58, 0.54))
+	var concrete := LP.mat(Color(0.38, 0.37, 0.34))
 	var rust := LP.mat(Color(0.45, 0.22, 0.12))
 	LP.part(it, LP.box(Vector3(1.3, 6.0, 1.3)), concrete, Vector3(0, 3.0, 0), Vector3(0, 0, 6))
 	LP.part(it, LP.box(Vector3(5.0, 0.7, 2.6)), concrete, Vector3(1.2, 6.1, 0), Vector3(0, 10, -12))
@@ -226,7 +268,7 @@ func _dust() -> void:
 	p.emission_box_extents = Vector3(22, 3, 22)
 	p.direction = Vector3(1, 0, 0.3)
 	p.spread = 15.0
-	p.gravity = Vector3(0, -0.05, 0)
+	p.gravity = Vector3(0, -0.35, 0)
 	p.initial_velocity_min = 1.5
 	p.initial_velocity_max = 3.0
 	var q := QuadMesh.new()
@@ -235,7 +277,7 @@ func _dust() -> void:
 	m.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
 	m.transparency = BaseMaterial3D.TRANSPARENCY_ALPHA
 	m.billboard_mode = BaseMaterial3D.BILLBOARD_PARTICLES
-	m.albedo_color = Color(0.92, 0.8, 0.55, 0.5)
+	m.albedo_color = Color(0.5, 0.48, 0.42, 0.45)
 	q.material = m
 	p.mesh = q
 	p.position = Vector3(0, 2, 0)
