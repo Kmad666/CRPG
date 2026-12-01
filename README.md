@@ -57,6 +57,9 @@ Build levels for the story without touching code.
   - *NPCs* have a name, a body (ogre or any of your models), robe and eye colours, wander radius, **Calls out** (they start the conversation), and either a dialogue tree from the Dialogue Editor or simple **Says** text.
   - *Spawn points* are where doors drop the player. A level starts the player at `start`.
 - **Doors:** set any object's Action to **Door**, then pick the level and arrival spawn. That can be a built-in area (desert, hut) or any saved level.
+- **Show only if (world state):** objects and NPCs can carry conditions like `bolg_dead`, `!bolg_tricked`, `has:glass_eye` or `quest_done:the_call`. They appear or vanish to match, and this is re-checked after every conversation. That's how the desert shows Bolg's belt if you killed him, or Bolg buried in a dune if you tricked him.
+- **Pickups** can give a new item you name, or a story item from the game's item list (like the Glass Eye that quests check for).
+- **The desert is a level too:** open *The Bleached Waste* to add doors into your own levels. Your saved copy overrides the built-in one.
 - **Level settings** (nothing selected): name, size, ground (mud, sand, ash, stone, planks), mood (waste, night, interior), camera zoom.
 - **▶ Playtest** saves and drops you into the level. *◂ Back to Level Editor* returns.
 
@@ -69,10 +72,23 @@ Build your own low-poly models from **Box, Cylinder, Cone, Sphere and Ring** par
 - A triangle counter keeps it low poly, and a grey ogre stands in for scale. Models face the gold arrow.
 - Saved models appear in the Level Editor under **My Models**, as props or as NPC bodies.
 
+### Dialogue Editor
+Write branching conversations, then assign them to NPCs (or talking objects) in the Level Editor under **Dialogue**.
+- **Nodes (left):** each node is one beat of the conversation. ⚑ marks nodes a conversation can open on.
+- **Start rules:** the first rule whose conditions are true picks the opening node. For example, Bolg opens differently if you were spared, tricked, or carrying the Glass Eye.
+- **Node:** speaker (empty = the NPC), text, *extra paragraphs* that only appear if their conditions are true, and effects that fire when the node opens.
+- **Options:**
+  - Each option has the line you say and where it leads (another node, a new node, or End).
+  - A **Check** (Peace / Violence / Cunning at a level, or a Perk) is New Vegas style: visible but locked until you meet it.
+  - *Only if* hides the option completely unless its conditions are met.
+  - **Effects** run when you pick it: set/clear flags, give/take items, reputation, start a quest, set a quest stage, or **finish a quest your way** (+1 to that stat, plus the quest's perks).
+- **▶ Test / Test from here** plays it in the real dialogue panel, using the stats, flags, items and perks under **TEST AS**. The game state is restored afterwards.
+- Bundled dialogues live in `dialogues/` (Bolg and the Listening Stone are there to learn from).
+
 ### Saving and sharing
 - **Save** keeps your work in the browser (or the user folder on desktop).
-- **Export** downloads a `.level` / `.model` file, and **Import** loads one back.
-- To **ship** a level or model with the game, commit the exported file to `levels/` or `models/` in this repo.
+- **Export** downloads a `.level` / `.model` / `.dialogue` file, and **Import** loads one back.
+- To **ship** something with the game, commit the exported file to `levels/`, `models/` or `dialogues/` in this repo.
 - Examples included: `levels/demo_camp.level` (Psion Camp) and `models/bone_totem.model`.
 
 ## Code map
@@ -93,8 +109,8 @@ scripts/
   library.gd          autoload: saved levels/models, export/import
   prefabs.gd          built-in props for the Level Editor
   models.gd           part-based model builder
-  editor/             level_editor.gd, model_editor.gd, form.gd
-levels/  models/      bundled content made in the editors
+  editor/             level_editor.gd, model_editor.gd, dialogue_editor.gd, form.gd
+levels/ models/ dialogues/   bundled content made in the editors (desert.level = the main map)
 ```
 
 ## Running
