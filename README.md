@@ -45,6 +45,36 @@ Bolg demands the Glass Eye you dig out of the sand. How you settle it sets a fla
 
 Later, the Psion Master speaking through the **Listening Stone** in your hut says something different for each flag. That's the next quest, and it gives another stat point.
 
+## Editors (from the title menu)
+
+### Level Editor
+Build levels for the story without touching code.
+- **Palette (left):** Ogre NPC, Spawn Point, Doors (Door, Tent Flap, Exit Marker), Nature, Clutter, Structure, and **My Models** from the Model Editor.
+- **Place:** pick from the palette, then click the ground (Esc goes back to Select).
+- **Move and change:** click to select, drag to move. Q/E rotates (Shift: 90°), +/- scales, PgUp/PgDn raises or lowers, Del deletes, Ctrl+D duplicates, Ctrl+Z undoes, Ctrl+S saves. Pan with right-drag, middle-drag or WASD; zoom with the wheel.
+- **Inspector (right):**
+  - *Objects* have a name, a model, a description, and an **Action**: nothing, examine, pick up (becomes an item), **door**, or talk/read.
+  - *NPCs* have a name, a body (ogre or any of your models), robe and eye colours, wander radius, **Calls out** (they start the conversation), and either a dialogue tree from `data/dialogues.gd` or simple **Says** text.
+  - *Spawn points* are where doors drop the player. A level starts the player at `start`.
+- **Doors:** set any object's Action to **Door**, then pick the level and arrival spawn. That can be a built-in area (desert, hut) or any saved level.
+- **Level settings** (nothing selected): name, size, ground (mud, sand, ash, stone, planks), mood (waste, night, interior), camera zoom.
+- **▶ Playtest** saves and drops you into the level. *◂ Back to Level Editor* returns.
+
+### Model Editor
+Build your own low-poly models from **Box, Cylinder, Cone, Sphere and Ring** parts.
+- Click a part to select it and drag it around. Right-drag orbits, middle-drag pans, the wheel zooms.
+- Arrows / PgUp / PgDn nudge the part (Shift for bigger steps). Q/E, R/F and T/G rotate it, +/- resizes it.
+- **Mirror** copies a part to the other side. Build one half, mirror the rest.
+- The inspector covers shape, colour, glow, exact position/rotation/size, sides (fewer = chunkier), and top width (taper).
+- A triangle counter keeps it low poly, and a grey ogre stands in for scale. Models face the gold arrow.
+- Saved models appear in the Level Editor under **My Models**, as props or as NPC bodies.
+
+### Saving and sharing
+- **Save** keeps your work in the browser (or the user folder on desktop).
+- **Export** downloads a `.level` / `.model` file, and **Import** loads one back.
+- To **ship** a level or model with the game, commit the exported file to `levels/` or `models/` in this repo.
+- Examples included: `levels/demo_camp.level` (Psion Camp) and `models/bone_totem.model`.
+
 ## Code map
 ```
 scripts/
@@ -58,7 +88,13 @@ scripts/
   walker.gd / player.gd / npc.gd
   nav_grid.gd         AStarGrid2D pathfinding
   interactable.gd     clickable things
-  areas/              area_base.gd, desert.gd, hut.gd
+  areas/              area_base.gd, desert.gd, hut.gd, custom_area.gd (levels from data)
+  app.gd              title menu + mode switching
+  library.gd          autoload: saved levels/models, export/import
+  prefabs.gd          built-in props for the Level Editor
+  models.gd           part-based model builder
+  editor/             level_editor.gd, model_editor.gd, form.gd
+levels/  models/      bundled content made in the editors
 ```
 
 ## Running
