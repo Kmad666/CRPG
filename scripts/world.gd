@@ -105,6 +105,15 @@ func _take_screenshots(dir: String) -> void:
 	load_area("hut", "door")
 	await _frames(60)
 	_snap(dir + "/4_hut.png")
+	# World state: trick Bolg, and he should vanish and appear buried in a dune.
+	load_area("desert", "start")
+	await _frames(20)
+	GameState.flags["bolg_tricked"] = true
+	on_dialogue_end()
+	_place(Vector3(-9, 0, 9), 14.0)
+	await _frames(40)
+	_snap(dir + "/4b_world_state.png")
+	GameState.new_game()
 	if app != null:
 		app.after_game_shots(dir)
 	else:
