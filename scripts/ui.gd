@@ -22,13 +22,19 @@ var text_title: Label
 var text_body: RichTextLabel
 var _text_timer := 0.0
 
+const DLG_W := 470.0
+const TYPE_SPEED := 0.014  # seconds per character
+
 var dlg_panel: PanelContainer
-var dlg_speaker: Label
-var dlg_body: RichTextLabel
+var dlg_scroll: ScrollContainer
+var dlg_log: VBoxContainer
 var dlg_options: RichTextLabel
 var dlg_id := ""
 var dlg_actor = null
 var dlg_choices: Array = []
+var _option_text := ""
+var _reveal: Tween
+var _current: RichTextLabel
 
 var side_panel: PanelContainer
 var side_title: Label
@@ -207,24 +213,60 @@ func _on_text_panel_input(e: InputEvent) -> void:
 		text_panel.visible = false
 
 
+## Disco Elysium-style side panel: a tall column on the right where the
+## conversation piles up as a scrolling log, choices at the bottom.
 func _build_dialogue() -> void:
-	dlg_panel = _panel(root)
-	_anchor_bottom(dlg_panel, 820, 36)
+	dlg_panel = PanelContainer.new()
+	dlg_panel.mouse_filter = Control.MOUSE_FILTER_STOP
+	var sb := StyleBoxFlat.new()
+	sb.bg_color = Color(0.03, 0.026, 0.022, 0.95)
+	sb.border_color = Color(0.32, 0.25, 0.14)
+	sb.border_width_left = 2
+	sb.content_margin_left = 30
+	sb.content_margin_right = 26
+	sb.content_margin_top = 20
+	sb.content_margin_bottom = 22
+	dlg_panel.add_theme_stylebox_override("panel", sb)
+	dlg_panel.anchor_left = 1.0
+	dlg_panel.anchor_right = 1.0
+	dlg_panel.anchor_top = 0.0
+	dlg_panel.anchor_bottom = 1.0
+	dlg_panel.offset_left = -DLG_W
+	dlg_panel.offset_right = 0
+	dlg_panel.offset_top = 52
+	dlg_panel.offset_bottom = 0
+	root.add_child(dlg_panel)
+
 	var v := VBoxContainer.new()
-	v.add_theme_constant_override("separation", 10)
+	v.add_theme_constant_override("separation", 14)
 	dlg_panel.add_child(v)
-	dlg_speaker = Label.new()
-	dlg_speaker.add_theme_font_size_override("font_size", 20)
-	dlg_speaker.add_theme_color_override("font_color", GOLD)
-	v.add_child(dlg_speaker)
-	dlg_body = _rich(790)
-	v.add_child(dlg_body)
-	v.add_child(HSeparator.new())
-	dlg_options = _rich(790)
+	dlg_scroll = ScrollContainer.new()
+	dlg_scroll.size_flags_vertical = Control.SIZE_EXPAND_FILL
+	dlg_scroll.horizontal_scroll_mode = ScrollContainer.SCROLL_MODE_DISABLED
+	v.add_child(dlg_scroll)
+	dlg_log = VBoxContainer.new()
+	dlg_log.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	dlg_log.size_flags_vertical = Control.SIZE_EXPAND_FILL
+	dlg_log.alignment = BoxContainer.ALIGNMENT_END  # text rises from the bottom
+	dlg_log.add_theme_constant_override("separation", 18)
+	dlg_scroll.add_child(dlg_log)
+
+	var rule := ColorRect.new()
+	rule.color = Color(0.45, 0.35, 0.18, 0.6)
+	rule.custom_minimum_size.y = 1
+	v.add_child(rule)
+	dlg_options = _rich(DLG_W - 60)
 	dlg_options.meta_underlined = false
+	dlg_options.add_theme_font_size_override("normal_font_size", 16)
 	dlg_options.meta_clicked.connect(func(meta): _choose(int(str(meta))))
 	v.add_child(dlg_options)
+	dlg_panel.gui_input.connect(_on_dialogue_click)
 	dlg_panel.visible = false
+
+
+func _on_dialogue_click(e: InputEvent) -> void:
+	if e is InputEventMouseButton and e.pressed and e.button_index == MOUSE_BUTTON_LEFT:
+		_skip_reveal()
 
 
 func _build_side_panel() -> void:
@@ -329,6 +371,8 @@ func _unhandled_input(event: InputEvent) -> void:
 	if dlg_panel.visible:
 		if k >= KEY_1 and k <= KEY_9:
 			_choose(k - KEY_1)
+		elif k == KEY_SPACE or k == KEY_ENTER:
+			_skip_reveal()
 		get_viewport().set_input_as_handled()
 		return
 	if lvl_panel.visible:
@@ -362,7 +406,9 @@ func start_dialogue(dialogue_id: String, actor) -> void:
 			break
 	dlg_id = dialogue_id
 	dlg_actor = actor
-	text_panel.visible = false
+	close_panels()
+	for c in dlg_log.get_children():
+		c.queue_free()
 	GameState.in_dialogue = true
 	dlg_panel.visible = true
 	_show_node(start)
@@ -375,12 +421,11 @@ func _show_node(node_id: String) -> void:
 	var n: Dictionary = Dialogues.DATA[dlg_id].nodes[node_id]
 	GameState.apply(n.get("effects", []))
 	var speaker: String = n.get("speaker", dlg_actor.display_name if dlg_actor else "")
-	dlg_speaker.text = speaker
 	var text: String = n.text
 	for x in n.get("extra", []):
 		if GameState.check(x.get("if", [])):
 			text += "\n\n" + x.text
-	dlg_body.text = text
+	_add_entry("[color=#d9b45a][b]%s[/b][/color] — %s" % [speaker.to_upper(), text], true)
 
 	dlg_choices = []
 	var lines := []
@@ -401,20 +446,73 @@ func _show_node(node_id: String) -> void:
 			dlg_choices.append(null)
 			lines.append("[color=%s]%d. %s %s  [i](%s)[/i][/color]" % [
 					LOCKED, num, GameState.req_label(req), o.text, GameState.req_shortfall(req)])
-	dlg_options.text = "\n".join(lines)
+	_option_text = "\n".join(lines)
+	dlg_options.text = ""  # choices appear once the line has finished typing
+
+
+## Adds a block to the log. Earlier blocks fade back, like Disco Elysium.
+func _add_entry(bbcode: String, reveal: bool) -> void:
+	_skip_reveal()
+	for c in dlg_log.get_children():
+		c.modulate = Color(1, 1, 1, 0.45)
+	var r := _rich(DLG_W - 64)
+	r.add_theme_font_size_override("normal_font_size", 17)
+	r.add_theme_font_size_override("bold_font_size", 17)
+	r.visible_characters_behavior = TextServer.VC_CHARS_AFTER_SHAPING
+	r.text = bbcode
+	dlg_log.add_child(r)
+	_current = r
+	if reveal:
+		r.visible_ratio = 0.0
+		var secs := clampf(r.get_total_character_count() * TYPE_SPEED, 0.25, 3.5)
+		_reveal = create_tween()
+		_reveal.tween_property(r, "visible_ratio", 1.0, secs)
+		_reveal.tween_callback(_show_options)
+	_scroll_to_end()
+
+
+func _skip_reveal() -> void:
+	if _reveal != null and _reveal.is_valid() and _reveal.is_running():
+		_reveal.kill()
+		if is_instance_valid(_current):
+			_current.visible_ratio = 1.0
+		_show_options()
+
+
+func _show_options() -> void:
+	dlg_options.text = _option_text
+	_scroll_to_end()
+
+
+func _scroll_to_end() -> void:
+	await get_tree().process_frame
+	await get_tree().process_frame
+	var bar := dlg_scroll.get_v_scroll_bar()
+	var tw := create_tween()
+	tw.tween_property(dlg_scroll, "scroll_vertical", int(bar.max_value), 0.35) \
+			.set_trans(Tween.TRANS_SINE).set_ease(Tween.EASE_OUT)
 
 
 func _choose(i: int) -> void:
-	if not dlg_panel.visible or i < 0 or i >= dlg_choices.size():
+	if not dlg_panel.visible or dlg_options.text == "" or i < 0 or i >= dlg_choices.size():
 		return
 	var o = dlg_choices[i]
 	if o == null:
 		return
+	# Log your reply, tagging a passed check.
+	var tag := ""
+	var req: Dictionary = o.get("req", {})
+	if not req.is_empty():
+		tag = "[color=%s]%s — Success][/color] " % [GameState.req_color(req),
+				GameState.req_label(req).trim_suffix("]")]
+	_add_entry("[color=#b9ae9a][b]YOU[/b][/color] — %s[color=#c9bfae]%s[/color]" % [tag, o.text], false)
+	dlg_options.text = ""
 	GameState.apply(o.get("effects", []))
 	_show_node(o.get("next", "end"))
 
 
 func _end_dialogue() -> void:
+	_skip_reveal()
 	dlg_panel.visible = false
 	GameState.in_dialogue = false
 	dlg_actor = null

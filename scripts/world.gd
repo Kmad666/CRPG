@@ -71,10 +71,11 @@ func _take_screenshots(dir: String) -> void:
 	_snap(dir + "/2_ogre_closeup.png")
 	# Walk into Bolg's bark range: he starts the conversation.
 	_place(Vector3(0, 0, 5), 12.0)
-	await _frames(60)
+	await _frames(240)
+	ui._choose(0)  # ask a question so the log has history
+	await _frames(300)
 	_snap(dir + "/3_bolg_dialogue.png")
-	ui.dlg_panel.visible = false
-	GameState.in_dialogue = false
+	ui._end_dialogue()
 	load_area("hut", "door")
 	await _frames(60)
 	_snap(dir + "/4_hut.png")
@@ -182,6 +183,9 @@ func _process(delta: float) -> void:
 	if area == null:
 		return
 	var goal: Vector3 = player.global_position + CAM_OFFSET
+	if ui.dlg_panel.visible:
+		# Keep the speakers in view left of the dialogue column.
+		goal += camera.global_transform.basis.x * camera.size * 0.33
 	camera.global_position = camera.global_position.lerp(goal, 1.0 - exp(-CAM_FOLLOW * delta))
 	if not player.is_moving():
 		marker.visible = false
