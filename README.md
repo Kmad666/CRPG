@@ -1,5 +1,8 @@
 # CRPG: Ogre
 
+## ▶ [Play in your browser](https://kmad666.github.io/CRPG/play/)
+
+
 A CRPG inspired by classic Fallout and modernized like Disco Elysium. Built in Godot 4.3 with the Compatibility renderer, low poly, and tuned for the browser on integrated graphics (Ryzen 5 PRO 8540U / Radeon 740M).
 
 **Setting:** the apocalypse is still happening. The air is poison and the land wants you dead. You are an Ogre in a Horde that rules the waste, where might makes right. Psionic Ogres rule over the rest. Every ogre hides head to toe in a hooded robe with a rope belt.

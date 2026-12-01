@@ -1,12 +1,17 @@
 name: Export to GitHub Pages
 
+# Builds the web version and publishes it at  https://kmad666.github.io/CRPG/play/
+# It is both deployed as a Pages artifact AND committed to main under play/,
+# so the link works whichever Pages source the repo settings use.
+
 on:
   push:
     branches: [main]
+    paths-ignore: ["play/**"]
   workflow_dispatch:
 
 permissions:
-  contents: read
+  contents: write
   pages: write
   id-token: write
 
@@ -32,11 +37,25 @@ jobs:
         run: timeout 120 godot --headless --editor --quit || true
       - name: Export web build
         run: |
-          mkdir -v -p build/web
-          godot --headless --verbose --export-release "Web" build/web/index.html
+          mkdir -v -p build/site/play
+          godot --headless --verbose --export-release "Web" build/site/play/index.html
+          printf '<!DOCTYPE html><meta http-equiv="refresh" content="0; url=play/"><a href="play/">Play CRPG: Ogre</a>\n' > build/site/index.html
       - uses: actions/upload-pages-artifact@v3
         with:
-          path: build/web
+          path: build/site
+      - name: Commit build to main (play/)
+        run: |
+          git config --global --add safe.directory "$GITHUB_WORKSPACE"
+          git config user.name "github-actions"
+          git config user.email "github-actions@users.noreply.github.com"
+          rm -rf play
+          cp -r build/site/play play
+          touch play/.gdignore
+          git add -A play
+          if git diff --cached --quiet; then echo "No build changes"; exit 0; fi
+          git commit -q -m "Web build for ${GITHUB_SHA::7} [skip ci]"
+          git pull -q --rebase origin main
+          git push origin HEAD:main
 
   deploy:
     needs: export
